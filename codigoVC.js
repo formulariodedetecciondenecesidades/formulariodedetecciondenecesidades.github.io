@@ -1,3 +1,14 @@
+let columnasExtra = {
+    T1: [],
+    T1_1: [],
+    T2: [],
+    T3: [],
+    TP: [],
+    TC: [],
+    T4: [],
+    T5: [],
+    columnasOriginalesOcultas: {}
+};
 const tbody  = document.getElementById("tablaBody");
 const tbody1 = document.getElementById("tablaBody1_1");
 const tbody2 = document.getElementById("tablaBody2");
@@ -16,6 +27,91 @@ let urlCotizacionesActuales={};
 let nombresCotizacionesActuales = {};
 
 
+//---------------------colores
+
+function agregarMarcasColor(fila, revision) {
+    for (const celda of fila.cells) {
+        if (celda.querySelector('.marca-color-revision')) continue;
+
+        // Usar el nombre del campo RO cuando exista (no su data-campo).
+        const ro = celda.querySelector('.check-verificacion[name$="RO"]');
+        const campo = celda.querySelector(
+            'input[name]:not([type="hidden"]):not([type="checkbox"]):not([type="file"]):not(.check-verificacion), textarea[name], select[name]'
+        ) || celda.querySelector('input[type="file"][name]');
+        let nombre = ro ? ro.name.slice(0, -2) : campo?.name;
+        if (!nombre) continue; // No marca el número ni las acciones de fila.
+
+        // En T4, revisión usa URL y dependencias usa input file.
+        nombre = nombre.replace(/^url(?=CotizacionAdquisicion2?_T4R\d+$)/i, '');
+
+        const marca = document.createElement('input');
+        marca.type = 'hidden';
+        // El prefijo y mayúsculas evitan interferir con los selectores
+        // y las búsquedas de nombres de cotizaciones del código existente.
+        marca.name = `Color_${nombre.toUpperCase()}`;
+        marca.className = 'marca-color-revision';
+        marca.value = '';
+        celda.appendChild(marca);
+
+        if (!revision) continue;
+
+        const controles = document.createElement('div');
+        controles.className = 'marcas-revision';
+        controles.setAttribute('role', 'group');
+        controles.setAttribute('aria-label', 'Color de revisión');
+        const etiquetas = { Am: 'Amarillo', Az: 'Azul', R: 'Rojo' };
+
+        for (const color of ['Am', 'Az', 'R']) {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'marca-revision-boton';
+            boton.dataset.marca = color;
+            boton.textContent = color;
+            boton.title = etiquetas[color];
+            boton.setAttribute('aria-label', etiquetas[color]);
+            boton.setAttribute('aria-pressed', 'false');
+
+            boton.addEventListener('click', () => {
+                // Pulsar nuevamente el mismo color quita la marca.
+                marca.value = marca.value === color ? '' : color;
+                pintarMarcaRevision(marca);
+                // Dispara el autoguardado que ya escucha el evento input.
+                marca.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            controles.appendChild(boton);
+        }
+        celda.appendChild(controles);
+    }
+}
+
+function pintarMarcaRevision(marca) {
+    const celda = marca.closest('td');
+    if (!celda) return;
+    const color = ['Am', 'Az', 'R'].includes(marca.value) ? marca.value : '';
+    marca.value = color;
+    if (color) {
+        celda.dataset.colorRevision = color;
+    } else {
+        delete celda.dataset.colorRevision;
+    }
+    celda.querySelectorAll('.marca-revision-boton').forEach(boton => {
+        boton.setAttribute('aria-pressed', String(boton.dataset.marca === color));
+    });
+}
+
+// Llamar al final de restaurarTabla(data), en los dos archivos JS.
+function restaurarColoresRevision(data) {
+    document.querySelectorAll('#miFormulario .marca-color-revision').forEach(marca => {
+        marca.value = data?.[marca.name] ?? '';
+        pintarMarcaRevision(marca);
+    });
+}
+
+
+
+
+
+
 //------------------------------------Construccion de tabla--------------------------
 
 
@@ -23,7 +119,7 @@ let nombresCotizacionesActuales = {};
 
 
 
-function agregarFila(){
+function agregarFila(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaBody");
     
@@ -39,11 +135,11 @@ function agregarFila(){
     
 
     fila.innerHTML = `
-        <td>
+        <td data-columna="NFila">
             ${i}
         </td>
 
-        <td>
+        <td data-columna="ProgramaT_1">
             <textarea
                 name="Programa_T1R${i}"
                 class="auto-expand input_tabla obligatorio"
@@ -61,7 +157,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH1T_1">
             <input
                 type="number"
                 name="Usuarios1_T1R${i}"
@@ -77,7 +173,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM1T_1">
             <input
                 type="number"
                 name="Usuarios2_T1R${i}"
@@ -93,7 +189,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH2T_1">
             <input
                 type="number"
                 name="Usuarios3_T1R${i}"
@@ -109,7 +205,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM2T_1">
             <input
                 type="number"
                 name="Usuarios4_T1R${i}"
@@ -125,7 +221,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH3T_1">
             <input
                 type="number"
                 name="Usuarios5_T1R${i}"
@@ -141,7 +237,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM3T_1">
             <input
                 type="number"
                 name="Usuarios6_T1R${i}"
@@ -157,7 +253,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH4T_1">
             <input
                 type="number"
                 name="Usuarios7_T1R${i}"
@@ -173,7 +269,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM4T_1">
             <input
                 type="number"
                 name="Usuarios8_T1R${i}"
@@ -189,7 +285,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH5T_1">
             <input
                 type="number"
                 name="Usuarios9_T1R${i}"
@@ -205,7 +301,7 @@ function agregarFila(){
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM5T_1">
             <input
                 type="number"
                 name="Usuarios10_T1R${i}"
@@ -231,10 +327,174 @@ function agregarFila(){
 
     `;
 
-     
+   agregarColumna(fila, i, "T1", columnas.T1 ?? []);  
+   agregarMarcasColor(fila, false);
+
     tbody.appendChild(fila);
+    ocultarColumnasOriginales("T1", columnasExtra);
     activarAutoExpand(fila);
     
+}
+
+
+function agregarColumna(renglon,nFila,tabla,columnas, revision = false) {
+
+    
+
+    columnas.filter(columna => columna.activo !== false)
+            .forEach(columna => {
+
+                  const celda = document.createElement("td");
+                        celda.classList.add("columna-extra");
+
+                  //                const nombre = `extraC${columna.id}_T1R${nFila}`;
+         
+                  const nombre = `extraC${columna.id}_${tabla}R${nFila}`; 
+
+                 const campo = document.createElement(columna.tipo);
+                       celda.dataset.columna = `extraC${columna.id}`;
+                       campo.name = nombre;
+                       campo.className = "input_tabla";
+                       campo.setAttribute("aria-label", columna.encabezado);
+                       if (columna.tipo === "input") {
+
+                                   campo.type = "text";
+
+                       }
+
+                      if (columna.tipo === "textarea") {
+
+                                     campo.rows = 1;
+                                     campo.style.resize = "none";
+                                     campo.classList.add("auto-expand");
+
+                     }
+
+                    if (columna.tipo === "select") {
+
+                                    campo.add(new Option("-- Selecciona --", ""));
+
+                                   (columna.opciones ?? []).forEach(opcion => {
+
+                                    campo.add(new Option(opcion, opcion));
+
+                                   });
+
+                    }
+                     const  campoRO = document.createElement("input");
+
+                           
+                           campoRO.name = `${nombre}RO`;
+                           campoRO.id = `${nombre}RO`;
+                           
+                           campoRO.dataset.campo = nombre;
+                           if(revision){
+                                        campoRO.type = "checkbox";
+                                        campoRO.className = "check-verificacion";
+                           }else{
+                                   campoRO.type = "text";
+                                   campoRO.readOnly = true;
+                                   campoRO.className = "paso check-verificacion";
+                           };
+                           
+                           
+                           celda.appendChild(campo);
+                           celda.appendChild(campoRO);
+                           const celdaEliminar =
+                           renglon.querySelector(".borrar-fila")?.closest("td");
+
+                           renglon.insertBefore(celda, celdaEliminar ?? null);
+                           // renglon.appendChild(celda);
+
+          });
+}
+/*
+function construirEncabezados(tabla,columnas = []) {
+
+    const encabezado = document.getElementById(`encabezados${tabla}`);
+
+    if(!encabezado) return;
+
+    encabezado.querySelectorAll(".columna-extra")
+        .forEach(celda => celda.remove());
+
+    columnas.filter(columna => columna.activo !== false)
+            .forEach(columna => {
+
+                         const th = document.createElement("th");
+
+                              th.textContent = columna.encabezado;
+                              th.classList.add("columna-extra");
+                              th.dataset.columna = `extraC${columna.id}`;
+                              const ultimaCelda =
+                                                 encabezado.querySelector("[data-acciones]");
+
+                                                encabezado.insertBefore(th, ultimaCelda ?? null);  
+
+//                              encabezado.appendChild(th);
+
+    });
+
+}
+
+*/
+
+function construirEncabezados(tabla, columnas = []) {
+
+    const encabezado = document.getElementById(
+        `encabezados${tabla}`
+    );
+
+    if (!encabezado) return;
+
+    cerrarFieldsetsObservacion();
+
+    if (typeof cerrarInformacion === "function") {
+        cerrarInformacion();
+    }
+
+    encabezado.querySelectorAll(".columna-extra")
+        .forEach(celda => celda.remove());
+
+    // CONSTRUIR OBSERVACIONES
+
+    columnas.forEach(columna => {
+
+        construirObservacionExtra(tabla, columna, false);
+
+    });
+
+    // CONSTRUIR ENCABEZADOS
+
+    columnas.filter(columna => columna.activo !== false)
+        .forEach(columna => {
+
+            const th = document.createElement("th");
+
+            th.textContent = columna.encabezado;
+
+            th.classList.add("columna-extra");
+
+            th.dataset.columna = `extraC${columna.id}`;
+
+            agregarBotonesEncabezadoExtra(
+                th,
+                tabla,
+                columna
+            );
+
+            const ultimaCelda = encabezado.querySelector(
+                "[data-acciones]"
+            );
+
+            encabezado.insertBefore(
+                th,
+                ultimaCelda ?? null
+            );
+
+        });
+
+
 }
 
 
@@ -242,24 +502,46 @@ function agregarFila(){
 
 
 
-function agregarFila1_1(){
+
+
+
+
+
+function construirTodosLosEncabezados() {
+
+    const tablas = [
+        "T1", "T1_1", "T2", "T3",
+        "TP", "TC", "T4", "T5"
+    ];
+
+    tablas.forEach(tabla => {
+
+        construirEncabezados(
+            tabla,
+            columnasExtra[tabla] ?? []
+        );
+
+    });
+}
+
+function agregarFila1_1(columnas = columnasExtra){
 
 const tbody = document.getElementById("tablaBody1_1");
     const i = obtenerNumeroFila1_1();
     const fila = document.createElement("tr");
     
     fila.innerHTML = `
-        <td>
+    <td data-columna="NFila_T1_1">
             ${i}
         </td>
 
-        <td>
+    <td data-columna="Programa_T1_1">
             <textarea
                 name="Programa_T1_1R${i}"
                 class="auto-expand input_tabla obligatorio"
                 rows="1"
                 style="resize:none;"
-                aria-label="Programas académicos, servicios o actividades de la dependencia">
+                aria-label="División,Departamento o Jefatura">
             </textarea>
 
             <input
@@ -271,7 +553,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH1T1_1">
             <input
                 type="number"
                 name="Usuarios1_T1_1R${i}"
@@ -287,7 +569,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM1T1_1">
             <input
                 type="number"
                 name="Usuarios2_T1_1R${i}"
@@ -303,8 +585,8 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
-            <input
+        <td data-columna="UsuariosH2T1_1">
+                <input
                 type="number"
                 name="Usuarios3_T1_1R${i}"
                 class="input_tabla"
@@ -319,7 +601,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM2T1_1">
             <input
                 type="number"
                 name="Usuarios4_T1_1R${i}"
@@ -335,7 +617,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH3T1_1">
             <input
                 type="number"
                 name="Usuarios5_T1_1R${i}"
@@ -351,8 +633,8 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
-            <input
+        <td data-columna="UsuariosM3T1_1">
+                <input
                 type="number"
                 name="Usuarios6_T1_1R${i}"
                 class="input_tabla"
@@ -367,8 +649,8 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
-            <input
+        <td data-columna="UsuariosH4T1_1">
+                <input
                 type="number"
                 name="Usuarios7_T1_1R${i}"
                 class="input_tabla"
@@ -383,8 +665,8 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
-            <input
+        <td data-columna="UsuariosM4T1_1">
+                    <input
                 type="number"
                 name="Usuarios8_T1_1R${i}"
                 class="input_tabla"
@@ -399,7 +681,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosH5T1_1">
             <input
                 type="number"
                 name="Usuarios9_T1_1R${i}"
@@ -415,7 +697,7 @@ const tbody = document.getElementById("tablaBody1_1");
             >
         </td>
 
-        <td>
+        <td data-columna="UsuariosM5T1_1">
             <input
                 type="number"
                 name="Usuarios10_T1_1R${i}"
@@ -440,7 +722,11 @@ const tbody = document.getElementById("tablaBody1_1");
     </button>
         </td>
     `;
+    agregarColumna(fila, i, "T1_1", columnas.T1_1 ?? []);
+    agregarMarcasColor(fila, false);
+
     tbody.appendChild(fila);
+    ocultarColumnasOriginales("T1_1", columnasExtra);
     activarAutoExpand(fila);
 }
 
@@ -452,7 +738,7 @@ const tbody = document.getElementById("tablaBody1_1");
 
 // -----------------------Agregar fila tabla 3(cambiaron de nombre solo visualmente)
 
-function agregarFila2(){
+function agregarFila2(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaBody2");
     const i = obtenerNumeroFila2();
@@ -460,11 +746,11 @@ function agregarFila2(){
     const fila = document.createElement("tr");
 
     fila.innerHTML = `
-        <td>
+        <td data-columna="NFila_T2">
             ${i}
         </td>
 
-        <td>
+        <td data-columna="LOC_EdT2R">
             <input
                 name="LOC_Edificio_T2R${i}"
                 id="LOC_Edificio_T2R${i}"
@@ -474,7 +760,7 @@ function agregarFila2(){
                 >
         </td>
 
-        <td>
+        <td data-columna="Edif_T2">
             <select
                 id="Edificio_Select_T2R${i}"
                 class="tabla_select"
@@ -506,7 +792,7 @@ function agregarFila2(){
             >
         </td>
 
-        <td>
+        <td data-columna="Nivel_T2">
 
         <select
                    id="Nivel_Select_T2R${i}"
@@ -547,7 +833,7 @@ function agregarFila2(){
             >
         </td>
         
-        <td>
+        <td data-columna="LOCEspacio_T2">
             <input
                 name="LOCEspacio_T2R${i}"
                 id="LOCEspacio_T2R${i}"
@@ -568,7 +854,7 @@ function agregarFila2(){
 
 
 
-        <td>
+        <td data-columna="Espacio_T2">
         <div class="espacioVisible">
             <span class="claves" id="LOCEdificioS_T2R${i}"></span>
             <span  >-</span>
@@ -602,7 +888,7 @@ function agregarFila2(){
             >
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="Largo_T2">
             <input
                 type="number"
                 name="Largo_T2R${i}"
@@ -619,7 +905,7 @@ function agregarFila2(){
             >
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="Ancho_T2">
             <input
                 type="number"
                 name="Ancho_T2R${i}"
@@ -636,7 +922,7 @@ function agregarFila2(){
             >
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="Alumnos_T2">
             <input
                 type="number"
                 name="Alumnos_T2R${i}"
@@ -653,7 +939,7 @@ function agregarFila2(){
             >
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="Horas_T2">
             <input
                 type="number"
                 name="Horas_T2R${i}"
@@ -679,30 +965,31 @@ function agregarFila2(){
     </button>
         </td>
     `;
-
+    agregarColumna(fila, i, "T2", columnas.T2 ?? []);
+    agregarMarcasColor(fila, false);
+    
     tbody.appendChild(fila);
-
+    ocultarColumnasOriginales("T2", columnasExtra);
     activarAutoExpand(fila);
 }
 
 
 //*-----------------------Agregar fila tabla 3*
 
-function agregarFila3(){
+function agregarFila3(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaBody3");
     const i = obtenerNumeroFila3();
 
     const fila = document.createElement("tr");
 
-    if (i === 1) {
 
         fila.innerHTML = `
-            <td>
+            <td data-columna="NFila_T3">
                 ${i}
             </td>
 
-            <td>
+            <td data-columna="Edificio_T3">
                 <input
                     name="Edificio_T3R${i}"
                     class="input_tabla"
@@ -719,7 +1006,7 @@ function agregarFila3(){
                 >
             </td>
 
-            <td>
+            <td data-columna="M2_T3">
                 <input
                     type="number"
                     name="MetrosCuadrados_T3R${i}"
@@ -748,67 +1035,18 @@ function agregarFila3(){
 
         `;
 
-    } else {
 
-        fila.innerHTML = `
-            <td>
-                ${i}
-            </td>
-
-            <td>
-                <input
-                    name="Edificio_T3R${i}"
-                    class="input_tabla"
-                    aria-label="Edificio"
-                >
-
-                <input
-                    name="Edificio_T3R${i}RO"
-                    type="text"
-                    readonly
-                    class="paso check-verificacion"
-                    id="Edificio_T3R${i}RO"
-                    data-campo="Edificio_T3R${i}"
-                >
-            </td>
-
-            <td>
-                <input
-                    type="number"
-                    name="MetrosCuadrados_T3R${i}"
-                    class="input_tabla"
-                    aria-label="MetrosCuadrados"
-                >
-
-                <input
-                    name="MetrosCuadrados_T3R${i}RO"
-                    type="text"
-                    readonly
-                    class="paso check-verificacion"
-                    id="MetrosCuadrados_T3R${i}RO"
-                    data-campo="MetrosCuadrados_T3R${i}"
-                >
-            </td>
-
-            <td>
-            <button
-        type="button"
-        class="borrar-fila"
-        title="Eliminar fila">
-        ✕
-    </button>
-        </td>
-        `;
-    }
+    agregarColumna(fila, i, "T3", columnas.T3 ?? []);
+    agregarMarcasColor(fila, false);
 
     tbody.appendChild(fila);
-
+    ocultarColumnasOriginales("T3", columnasExtra);
     activarAutoExpand(fila);
 }
 
 
 
-function agregarFilaP() {
+function agregarFilaP(columnas = columnasExtra) {
 
     const tbodyP =
         document.getElementById(
@@ -825,10 +1063,10 @@ function agregarFilaP() {
 
     fila.innerHTML = `
 
-        <td>
+        <td data-columna="NFila_TP">
             ${i}
         </td>
-        <td class="paso">
+        <td class="paso" data-columna="nombrePlanos_TP">
             <input
                 name="nombrePlanos_T3R${i}"
                 id="nombrePlanos_T3R${i}"
@@ -840,7 +1078,7 @@ function agregarFilaP() {
 
         </td>
 
-        <td>
+        <td data-columna="Planos_TP">
 
             <div class="contenedorArchivo">
 
@@ -876,10 +1114,10 @@ function agregarFilaP() {
         </td>
     `;
 
+    agregarColumna(fila, i, "TP", columnas.TP ?? []);
+    agregarMarcasColor(fila, false);
 
-    tbodyP.appendChild(
-        fila
-    );
+    tbodyP.appendChild(fila);
 }
 
 
@@ -890,7 +1128,7 @@ function agregarFilaP() {
 
 //*-----------------------Agregar fila tabla Cotizaciones*
 
-function agregarFilaC(){
+function agregarFilaC(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaCotizaciones");
     const i = obtenerNumeroFilaC();
@@ -898,11 +1136,11 @@ function agregarFilaC(){
     const fila = document.createElement("tr");
 
     fila.innerHTML = `
-        <td>
+        <td data-columna="NFilaTC">
             ${i}
         </td>
 
-        <td class="paso">
+        <td class="paso" data-columna="nombreCotizacion_TC">
             <input
                 name="nombreCotizacion_TCR${i}"
                 id="nombreCotizacion_TCR${i}"
@@ -914,7 +1152,7 @@ function agregarFilaC(){
 
         </td>
 
-        <td>
+        <td data-columna="Cotizacion1_TC">
             <div class="contenedorArchivo">
 
                 <input
@@ -947,7 +1185,7 @@ function agregarFilaC(){
             </div>
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="anioCotizacion1_TC">
 
             <input
                 type="number"
@@ -966,7 +1204,7 @@ function agregarFilaC(){
 
         </td>
 
-        <td class="paso">
+        <td class="paso" data-columna="nombreCotizacion2_TC">
             <input
                 id="nombreCotizacion2_TCR${i}"
                 name="nombreCotizacion2_TCR${i}"
@@ -976,7 +1214,7 @@ function agregarFilaC(){
             >
         </td>
 
-        <td>
+        <td data-columna="Cotizacion2_TC">
             <div class="contenedorArchivo">
 
                 <input
@@ -1010,7 +1248,7 @@ function agregarFilaC(){
             </div>
         </td>
 
-        <td>
+        <td data-columna="anioCotizacion2_TC">
             <input
                 type="number"
                 name="anioA2_TCR${i}"
@@ -1027,35 +1265,18 @@ function agregarFilaC(){
             >
         </td>
     `;
-
+    agregarColumna(fila, i, "TC", columnas.TC ?? []);
+    agregarMarcasColor(fila, false);
+    
     tbody.appendChild(fila);
-
+    ocultarColumnasOriginales("TC", columnasExtra);
     activarAutoExpand(fila);
 }
 
-/*          
-<input
-                id="ProgramaAcademico_T4R${i}"
-                name="ProgramaAcademico_T4R${i}"
-                class=""
-                aria-label="Programa academico">
 
-<select
-                id="ProgramaAcademico_Select_T4R${i}"
-                class="tabla_select paso"
-                aria-label="Programa academico"
-                data-select="ProgramaAcademico_T4R${i}"
-                >
-
-                <option value="">
-                    -- Selecciona un programa--
-                </option>
-
-            </select>
-*/
 //*-----------------------Agregar fila tabla 4*
 
-function agregarFila4(){
+function agregarFila4(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaBody4");
     const i = obtenerNumeroFila4();
@@ -1063,12 +1284,12 @@ function agregarFila4(){
     const fila = document.createElement("tr");
 
     fila.innerHTML = `
-        <td>
+        <td data-columna="NFilaT4">
             ${i}
         </td>
         
 
-        <td>
+        <td data-columna="ProgramaAcademico_T4">
              <button
         type="button"
         id="botonMenu_T4R${i}"
@@ -1118,7 +1339,7 @@ function agregarFila4(){
 
         
 
-        <td>
+        <td data-columna="Espacio_T4">
             
            <div class="espacio-eleccion-t4">
 
@@ -1168,7 +1389,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="Clave_T4">
             <textarea
                 name="Clave_T4R${i}"
                 class="auto-expand input_tabla"
@@ -1188,7 +1409,7 @@ function agregarFila4(){
 
           
 
-        <td>
+        <td data-columna="nombreDelEquipo_T4">
             <textarea
                 name="nombredelEquipo_T4R${i}"
                 id="nombredelEquipo_T4R${i}"
@@ -1212,7 +1433,7 @@ function agregarFila4(){
 
 
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="cantidad_T4">
             <input
                 type="number"
                 id="cantidad_T4R${i}"
@@ -1233,11 +1454,7 @@ function agregarFila4(){
 
 
 
-
-
-
-
-        <td>
+        <td data-columna="especificaciones_T4">
             <textarea
                 name="especificaciones_T4R${i}"
                 class="auto-expand input_tabla expandible limite-altura"
@@ -1263,7 +1480,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="justificacion_T4">
             <textarea
                 id="justificacion_T4R${i}"
                 name="justificacion_T4R${i}"
@@ -1287,7 +1504,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="precio_T4">
             <div class="precio-wrapper">
 
                 <span class="peso">$</span>
@@ -1319,7 +1536,7 @@ function agregarFila4(){
 
 
         <td>
-            <div class="precio-wrapper">
+            <div class="precio-wrapper" data-columna="precioTotal_T4">
 
                 <span class="peso">$</span>
 
@@ -1347,7 +1564,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="nombreCotizacion_T4">
             <select
                 id="nombreCotizacion_T4R${i}"
                 name="nombreCotizacion_T4R${i}"
@@ -1376,7 +1593,7 @@ function agregarFila4(){
 
 
         <td class="paso">
-            <div class="contenedorArchivo paso">
+            <div class="contenedorArchivo paso" data-columna="Cotizacion1_T4">
 
                 <input
                     type="file"
@@ -1399,7 +1616,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="precio2_T4">
             <div class="precio-wrapper">
 
                 <span class="peso">$</span>
@@ -1436,7 +1653,7 @@ function agregarFila4(){
 
 
         
-        <td>
+        <td data-columna="precioTotal2_T4">
             <div class="precio-wrapper">
 
                 <span class="peso">$</span>
@@ -1467,7 +1684,7 @@ function agregarFila4(){
 
 
 
-        <td>
+        <td data-columna="nombreCotizacion2_T4">
             <select
                 id="nombreCotizacion2_T4R${i}"
                 name="nombreCotizacion2_T4R${i}"
@@ -1496,7 +1713,7 @@ function agregarFila4(){
 
 
 
-        <td class="paso">
+        <td class="paso" data-columna="Cotizacion2_T4">
             <div class="contenedorArchivo paso">
 
                 <input
@@ -1524,7 +1741,11 @@ function agregarFila4(){
     </button>
         </td>
     `;
+    agregarColumna(fila, i, "T4", columnas.T4 ?? []);
+    agregarMarcasColor(fila, false);
 
+
+    ocultarColumnasOriginales("T4", columnasExtra);
     const filaTotal =
   document.getElementById("filaTotalTabla4");
 
@@ -1541,7 +1762,7 @@ if (filaTotal) {
 
 
 
-function agregarFila5(){
+function agregarFila5(columnas = columnasExtra){
 
     const tbody = document.getElementById("tablaBody5");
     const i = obtenerNumeroFila5();
@@ -1549,11 +1770,11 @@ function agregarFila5(){
     const fila = document.createElement("tr");
 
     fila.innerHTML = `
-        <td>
+        <td data-columna="NFilaT5">
             ${i}
         </td>
 
-        <td>
+        <td data-columna="ProgramaAcademico_T5">
             <textarea
                 name="ProgramaAcademico_T5R${i}"
                 id="ProgramaAcademico_T5R${i}"
@@ -1570,7 +1791,7 @@ function agregarFila5(){
 
             
 
-        <td>
+        <td data-columna="Espacio_T5">
             <textarea
                 name="Espacio_T5R${i}"
                 id="Espacio_T5R${i}"
@@ -1587,7 +1808,7 @@ function agregarFila5(){
 
 
         
-        <td>
+        <td data-columna="nombreDelEquipo_T5">
             <textarea
                 name="nombredelEquipo_T5R${i}"
                 id="nombredelEquipo_T5R${i}"
@@ -1601,7 +1822,7 @@ function agregarFila5(){
             </textarea>
         </td>
 
-        <td>                                                                                                                                                            
+        <td data-columna="especificaciones_T5">                                                                                                                                                            
             <textarea
                 id="Especificaciones_T5R${i}"
                 name="Especificaciones_T5R${i}"
@@ -1620,7 +1841,7 @@ function agregarFila5(){
             >
         </td>
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="MalEstado_T5">
             <input
                 type="number"
                 name="cantidadMal_estado_T5R${i}"
@@ -1639,7 +1860,7 @@ function agregarFila5(){
 
         
 
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="EstadoReg_T5">
             <input
                 type="number"
                 name="cantidadRegular_estado_T5R${i}"
@@ -1655,7 +1876,7 @@ function agregarFila5(){
                 data-campo="cantidadRegular_estado_T5R${i}"
             >
         </td>
-        <td class="cantidadCol">
+        <td class="cantidadCol" data-columna="BuenEstado_T5">
             <input
                 type="number"
                 name="cantidadBuen_estado_T5R${i}"
@@ -1672,11 +1893,102 @@ function agregarFila5(){
             >
         </td>
     `;
-
+    agregarColumna(fila, i, "T5", columnas.T5 ?? []);
+    agregarMarcasColor(fila, false);
+    
     tbody.appendChild(fila);
-
+    ocultarColumnasOriginales("T5", columnasExtra);
     activarAutoExpand(fila);
 }
+
+
+
+
+
+
+function ocultarColumnasOriginales(tabla, configuracion) {
+
+    const ocultas =
+        configuracion.columnasOriginalesOcultas?.[tabla] ?? [];
+
+    const encabezado =
+        document.getElementById(`encabezados${tabla}`);
+
+    if (!encabezado) return;
+
+    const tablaHTML = encabezado.closest("table");
+
+    tablaHTML.querySelectorAll("[data-columna]")
+        .forEach(celda => {
+
+            const identificador = celda.dataset.columna;
+
+            celda.style.display =
+                ocultas.includes(identificador)
+                    ? "none"
+                    : "";
+
+        });
+
+}
+
+
+
+
+
+function cambiarEstadoColumna(
+    configuracion,
+    tabla,
+    identificador,
+    original,
+    activo
+) {
+
+    if (original) {
+
+        configuracion.columnasOriginalesOcultas ??= {};
+
+        configuracion.columnasOriginalesOcultas[tabla] ??= [];
+
+        const ocultas =
+            configuracion.columnasOriginalesOcultas[tabla];
+
+        if (activo) {
+
+            configuracion.columnasOriginalesOcultas[tabla] =
+                ocultas.filter(id => id !== identificador);
+
+        } else {
+
+            if (!ocultas.includes(identificador)) {
+
+                ocultas.push(identificador);
+
+            }
+
+        }
+
+    } else {
+
+        const columna = configuracion[tabla]?.find(
+            c => String(c.id) === String(identificador)
+        );
+
+        if (columna) {
+
+            columna.activo = activo;
+
+        }
+
+    }
+
+}
+
+
+
+
+
+
 
 
 
@@ -1911,21 +2223,7 @@ const espacioCompleto = fila.querySelector(
     'input[id^="Espacio_T2R"]'
 );
 
-const claves = [
-    spanEdificio?.textContent.trim(),
-    spanNivel?.textContent.trim(),
-    spanEspacio?.textContent.trim()
-];
 
-const clave = claves.every(Boolean)
-    ? claves.join("-")
-    : "";
-
-if (espacioCompleto) {
-    espacioCompleto.value = nombreEspacio
-        ? `${clave ? clave + " " : ""}${nombreEspacio}`
-        : "";
-}
 
 
 
@@ -1959,6 +2257,24 @@ if (espacioCompleto) {
             spanEspacio.textContent =
                 campoEspacio?.value ?? "";
         }
+         
+        const claves = [
+    spanEdificio?.textContent.trim(),
+    spanNivel?.textContent.trim(),
+    spanEspacio?.textContent.trim()
+];
+
+const clave = claves.every(Boolean)
+    ? claves.join("-")
+    : "";
+
+if (espacioCompleto) {
+    espacioCompleto.value = nombreEspacio
+        ? `${clave ? clave + " " : ""}${nombreEspacio}`
+        : "";
+}
+
+
 
     });
 }
@@ -2071,8 +2387,9 @@ function actualizarOpcionesProgramas() {
     // Obtener todos los programas escritos actualmente en Tabla 1
     const programas = [];
 
-    tbody.querySelectorAll(
-    '[name^="Programa_T1R"]'
+    document.querySelectorAll(
+     '#tablaBody textarea[name^="Programa_T1R"], ' +
+    '#tablaBody1_1 textarea[name^="Programa_T1_1R"]'
                              ).forEach(input => {
 
      if (input.classList.contains("check-verificacion")) return;
@@ -2195,6 +2512,13 @@ tbody.addEventListener("change", e => {
 
     actualizarOpcionesProgramas();
 });
+
+tbody1.addEventListener("change", e => {
+    if (!e.target.matches('textarea[name^="Programa_T1_1R"]')) return;
+
+    actualizarOpcionesProgramas();
+});
+
 
 
 //---------------------------------------selects edificio tabla2 real( tabla3 visual)
@@ -5919,8 +6243,8 @@ const mapaFolios = new Map([
 ["ESIME-Azcapotzalco-FV-304",{"dependencia":"Escuela Superior de Ingeniería Mecánica y Eléctrica (ESIME), Unidad Azcapotzalco","tipoDeBien":"Flota Vehicular"}],
 ["ESIA-Tecamachalco-FV-305",{"dependencia":"Escuela Superior de Ingeniería y Arquitectura (ESIA), Unidad Tecamachalco","tipoDeBien":"Flota Vehicular"}],
 ["ESIT-FV-306",{"dependencia":"Escuela Superior de Ingeniería Textil (ESIT)","tipoDeBien":"Flota Vehicular"}],
-["ESIQIE-BG-307",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Equipamento General (Capitulo 5000)"}],
-["ESIQIE-BT-308",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Bienes Tics"}],
+// ["ESIQIE-BG-307",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Equipamento General (Capitulo 5000)"}],
+// ["ESIQIE-BT-308",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Bienes Tics"}],
 ["ESIQIE-FV-309",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Flota Vehicular"}],
 ["ESFM-FV-310",{"dependencia":"Escuela Superior de Física y Matemáticas (ESFM)","tipoDeBien":"Flota Vehicular"}],
 ["ESCOM-FV-311",{"dependencia":"Escuela Superior de Cómputo (ESCOM)","tipoDeBien":"Flota Vehicular"}],
@@ -6050,7 +6374,8 @@ const mapaFolios = new Map([
 ["DBP-FV-435",{"dependencia":"Dirección de Bibliotecas y Publicaciones","tipoDeBien":"Flota Vehicular"}],
 ["UPGPG-FV-436",{"dependencia":"Unidad Politécnica de Gestión con Perspectiva de Género (UPGPG)","tipoDeBien":"Flota Vehicular"}],
 ["DDP-FV-437",{"dependencia":"Defensoría de los Derechos Politécnicos","tipoDeBien":"Flota Vehicular"}],
-
+["CIECAS-BT-438",{"dependencia":"Centro de Investigaciones Económicas, Administrativas y Sociales (CIECAS)","tipoDeBien":"Bienes Tics"}],
+["CIECAS-BG-439",{"dependencia":"Centro de Investigaciones Económicas, Administrativas y Sociales (CIECAS)","tipoDeBien":"Equipamento General (Capitulo 5000)"}]
 ]);
 
 
@@ -6827,6 +7152,292 @@ let ExistenciaDeCotizacionesA2=false;
 
 let ExistenciaDeCotizacionesA2_T4=false;
 
+
+
+
+
+
+
+
+async function registrarColumna(tabla) {
+
+    if (folioCargado) return;
+
+    const campoEncabezado =
+        document.getElementById(`Encabezado${tabla}`);
+
+    const campoTipo =
+        document.getElementById(`tipoDeCampo${tabla}`);
+
+    const encabezado = campoEncabezado.value.trim();
+    const tipo = campoTipo.value;
+
+    if (!encabezado || !tipo) {
+
+        alert("Completa los campos de la nueva columna");
+        return;
+
+    }
+
+    const nuevaBase = structuredClone(columnasExtra);
+
+    nuevaBase[tabla] ??= [];
+
+    const id = Math.max(
+        0,
+        ...nuevaBase[tabla].map(columna => columna.id)
+    ) + 1;
+
+    const nuevaColumna = {
+
+        id: id,
+        encabezado: encabezado,
+        tipo: tipo,
+        opciones: [],
+        activo: true
+
+    };
+
+    nuevaBase[tabla].push(nuevaColumna);
+
+    bloquearConfiguracionColumnas(true);
+
+    try {
+
+        const res = await fetch(direccionEnlace, {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                action: "guardarColumnasExtra",
+                columnas: nuevaBase
+
+            })
+
+        });
+
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+
+            throw new Error("Error al guardar");
+
+        }
+
+        columnasExtra = nuevaBase;
+
+        construirEncabezados(
+            tabla,
+            columnasExtra[tabla]
+        );
+
+        campoEncabezado.value = "";
+        campoTipo.value = "";
+
+        alert("Columna registrada correctamente");
+
+    } catch (e) {
+
+        alert("No se pudo registrar la columna");
+
+    } finally {
+
+        bloquearConfiguracionColumnas(folioCargado);
+
+    }
+
+}
+
+function bloquearConfiguracionColumnas(estado) {
+
+    document.querySelectorAll(".configuracion-columna")
+        .forEach(campo => {
+
+            campo.disabled = estado;
+
+        });
+
+    document.getElementById("cargarFolio").disabled = estado;
+
+}
+
+document.querySelectorAll(".agregar-columna")
+    .forEach(boton => {
+
+        boton.addEventListener("click", function () {
+
+            registrarColumna(this.dataset.tabla);
+
+        });
+
+    });
+
+function construirObservacionExtra(tabla, columna, revision) {
+
+    const referencias = {
+
+        T1: "ObsProgramaAcademicoDPO",
+        T1_1: "ObsProgramaAcademicoDPO",
+        T2: "ObsLOCEdificioDPO_T2",
+        T3: "ObsEdificioDPO_T3",
+        TP: "ObsEdificioDPO_T3",
+        TC: "ObsNombreCotDPO_T3",
+        T4: "ObsProgramaAcademicoDPO_T4",
+        T5: "ObsProgramaAcademico_T5"
+
+    };
+
+    const referencia = document.querySelector(
+        `[name="${referencias[tabla]}"]`
+    );
+
+    const tbody = referencia?.closest("tbody");
+
+    if (!tbody) return;
+
+    const clave = `${tabla}_C${columna.id}`;
+
+    const nombreObs = `ObsExtra_${clave}`;
+    const nombreDuda = `DudaExtra_${clave}`;
+
+    const idFila = `filaObsExtra_${clave}`;
+
+    let fila = document.getElementById(idFila);
+
+    if (!fila) {
+
+        fila = document.createElement("tr");
+
+        fila.id = idFila;
+
+        fila.classList.add("observacion-extra");
+
+        const titulo = document.createElement("td");
+
+        const celdaObs = document.createElement("td");
+
+        const celdaDuda = document.createElement("td");
+
+        const observacion = document.createElement("textarea");
+
+        const duda = document.createElement("textarea");
+
+        observacion.name = nombreObs;
+        observacion.id = nombreObs;
+        observacion.className = "auto-expand input_tabla";
+        observacion.rows = 1;
+        observacion.readOnly = !revision;
+
+        observacion.setAttribute("form", "miFormulario");
+
+        duda.name = nombreDuda;
+        duda.id = nombreDuda;
+        duda.className = "auto-expand input_tabla";
+        duda.rows = 1;
+        duda.readOnly = revision;
+
+        duda.setAttribute("form", "miFormulario");
+
+        celdaObs.appendChild(observacion);
+        celdaDuda.appendChild(duda);
+
+        fila.append(titulo, celdaObs, celdaDuda);
+
+        tbody.appendChild(fila);
+
+        activarAutoExpand(fila);
+
+    }
+
+    fila.cells[0].textContent = columna.encabezado;
+
+    document.getElementById(nombreObs).setAttribute(
+        "aria-label",
+        `Observación de la DPO: ${columna.encabezado}`
+    );
+
+    document.getElementById(nombreDuda).setAttribute(
+        "aria-label",
+        `Duda de la dependencia: ${columna.encabezado}`
+    );
+
+    fila.style.display =
+        columna.activo === false ? "none" : "";
+
+}
+
+
+
+
+
+
+
+
+
+function agregarBotonesEncabezadoExtra(th, tabla, columna) {
+
+    const clave = `${tabla}_C${columna.id}`;
+
+    // BOTÓN DE OBSERVACIONES
+
+    const botonObs = document.createElement("button");
+
+    botonObs.type = "button";
+    botonObs.className = "abrir-observaciones";
+
+    botonObs.dataset.observacion = `ObsExtra_${clave}`;
+
+    botonObs.dataset.duda = `DudaExtra_${clave}`;
+
+    botonObs.textContent = "Observaciones";
+
+    th.appendChild(botonObs);
+
+    // BOTÓN DE INFORMACIÓN
+
+    if (columna.informacion) {
+
+        const botonInfo = document.createElement("button");
+
+        botonInfo.type = "button";
+
+        botonInfo.className = "informacion";
+
+        botonInfo.dataset.info = `InfoExtra_${clave}`;
+
+        botonInfo.setAttribute(
+            "aria-label",
+            `Información: ${columna.encabezado}`
+        );
+
+        const imagen = document.createElement("img");
+
+        imagen.src = "Icono de info.png";
+        imagen.title = "Información";
+        imagen.alt = "Información";
+
+        botonInfo.appendChild(imagen);
+
+        const textoInfo = document.createElement("textarea");
+
+        textoInfo.id = `InfoExtra_${clave}`;
+
+        textoInfo.className = "paso info";
+
+        textoInfo.readOnly = true;
+
+        textoInfo.value = columna.informacion;
+
+        th.append(botonInfo, textoInfo);
+
+    }
+
+}
+
+
+
+
 //--------------------------------------Cargar UltimaVersion
 
 async function cargarDatosPorFolio() {
@@ -6870,14 +7481,15 @@ try {
     body: JSON.stringify({
         action: "cargarUltimaVersion",
         dependencia:datos.dependencia,
-        tipoDeBien:datos.tipoDeBien
+        tipoDeBien:datos.tipoDeBien,
+        folio:folio 
     })
 });
 
 
 
 const json = await res.json();
-
+columnasExtra = json.columnas ?? {};
 /*
 if (!json.success || !json.data) {
     alert(
@@ -6895,7 +7507,7 @@ if (!json.success || !json.data) {
 
 
 
-if (!res.ok) {
+if (!res.ok ) {
     throw new Error("Error al consultar la solicitud");
 }
 
@@ -6974,7 +7586,12 @@ if (esNuevo) {
 
 //      folioActual = folio;
       edicionActual=data.edicion;
+
       numerodeEnvio=data.numeroEnvio;
+      if(!data.numeroEnvio){
+               numerodeEnvio=0;
+      }
+
 // Restaurar selects encadenados
 /*setSelectValue("secretaria", data.secretaria);
 
@@ -7049,7 +7666,7 @@ actualizarSelects(data);
 compartirValoresinputToSelects();
 restaurarClavesTabla2(data);
 
-actualizarOpcionesEspacios();
+actualizarOpcionesEspacios(data);
 
 // compartirValoresSelects();
 
@@ -8264,6 +8881,7 @@ tbody1.innerHTML = `<tr class="ejemplo">
  
   
 */  
+  construirTodosLosEncabezados();
   for (let i = 1; i <= filas1; i++) {
     agregarFila();
   }
@@ -8403,6 +9021,7 @@ crearFilaTotalTabla4();
 actualizarTotalesTabla4();
 restaurarClavesTabla2(data);
 actualizarOpcionesEspacios(data);
+restaurarColoresRevision(data);
 }
 
 
@@ -8963,10 +9582,11 @@ const selectsTexto = [
      */
 
                              const base64 = await new Promise(resolve => {
-                             const reader = new FileReader();
-                             reader.onload = () => resolve(reader.result);
-                             reader.readAsDataURL(value);
-        });
+                                            const reader = new FileReader();
+                                            reader.onload = () => resolve(reader.result);
+
+                                            reader.readAsDataURL(value);
+                             });
     
 
 
@@ -9228,6 +9848,34 @@ const res = await fetch(direccionEnlace,{
     })
 });
 const config = await res.json();
+const foliosNuevos = new Map(
+    JSON.parse(config.foliosNuevos || "[]")
+);
+
+for (const objeto of foliosNuevos.values()) {
+
+    mapaFolios.set(objeto.folio, {
+        dependencia: objeto.dependencia,
+        tipoDeBien: objeto.tipoDeBien
+    });
+
+}
+
+const opciones = [
+  ...new Set(
+    [...mapaFolios.values()]
+      .map(obj => obj.dependencia)
+  )
+];
+
+
+  opciones.forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    dependenciaInput.appendChild(option);
+  });
+
 let encabezados=config.encabezados;
 /*
 let ejemplos=config.ejemplos;
