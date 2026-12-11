@@ -139,12 +139,131 @@
                             </div>
 
 <br>
-                            
-                                      
+<br>                            
 
+<div class="paso activo" id="paso0">
 
-
+    
+     <div class="pestañas">
+                      
+                      <button type="button" class="pagina botonActivo"  >
+                  
+                        Configuracion
+                      
+                      </button>
+      
+      
+      
+      
+                     <button type="button" class="pagina" onclick="siguiente(0,2)" >
+                  
+                        Tabla 1. Usuarios.
+                      
+                      </button>
+                  
+                      
                        
+                  
+                      <button type="button" class="pagina" onclick="siguiente(0,4)">
+                        Tabla 2. Infraestructura general y planos.
+                      </button>
+                   
+                      <button type="button" class="pagina" onclick="siguiente(0,3)">
+                        Tabla 3. Infraestructura de los espacios participantes.
+                      </button>
+                      <button type="button" class="pagina" onclick="siguiente(0,5)">
+                        Tabla de Cotizaciones.  
+                      </button>
+                  
+                      <button type="button" class="pagina" onclick="siguiente(0,6)">
+                        Tabla 4. Demanda.
+                      </button>
+                  
+                      <button type="button" class="pagina" onclick="siguiente(0,7)">
+                        Tabla 5. Oferta directa con la demanda-Equipo existente con el que cuenta la dependencia.
+                      </button>
+                       
+                      </div>
+
+
+    <div class="bloque-botones Botderecha">
+
+           <select id="tablaGestionColumnas"
+                   class="configuracion-columna">
+
+        <option value="T1">Tabla 1</option>
+        <option value="T1_1">Tabla 1_1</option>
+        <option value="T2">Tabla 2</option>
+        <option value="T3">Tabla 3</option>
+        <option value="TP">Planos</option>
+        <option value="TC">Cotizaciones</option>
+        <option value="T4">Tabla 4</option>
+        <option value="T5">Tabla 5</option>
+
+    </select>
+
+    <select id="columnaGestion"
+            class="configuracion-columna">
+    </select>
+
+    <button type="button"
+            id="eliminarColumna"
+            class="configuracion-columna">
+        Eliminar columna
+    </button>
+
+    <button type="button"
+            id="recuperarColumna"
+            class="configuracion-columna">
+        Recuperar columna
+    </button>
+
+</div>                             
+
+
+
+
+<div class="bloque-botones Botderecha">
+
+    <label for="direccionFDN">
+        Dirección del FDN en Drive:
+    </label>
+
+    <input
+        type="text"
+        id="direccionFDN"
+        class="IGS"
+        placeholder="Pega el enlace del FDN"
+    >
+    
+    <input
+        type="text"
+        id="folioFDN"
+        class="IGS"
+        placeholder="Captura el folio del FDN en caso de tener"
+    >
+
+
+    <button
+        type="button"
+        id="cargarFDN"
+        class="BotonChico"
+    >
+        📂 Cargar FDN
+    </button>
+
+    
+
+
+
+</div>
+
+<div id="resultadoFDN"></div>
+
+ 
+
+
+</div>
                                       
          
 
@@ -274,13 +393,50 @@
 </div>
 
 
-<div class="paso activo" id="paso2">  
-    
-    
+<div class="paso " id="paso2">  
+                                          <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT1" 
+                                                  id="agregarColumnaT1"
+                                                  class="agregar-columna"
+                                                  data-tabla="T1"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT1" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT1"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
+                             <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT1_1"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T1_1"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT1_1" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT1_1"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
                                           <fieldset class="TablaFS"> 
-                                            <legend class="TablaLeg titulos" >Tabla 1.Usuarios</legend>
-                    
+                                          <legend class="TablaLeg titulos" >Tabla 1.Usuarios</legend>
+
+                                            
      <div class="pestañas">
+                       
+                       <button type="button" class="pagina" onclick="siguiente(2,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+       
                       <button type="button" class="pagina botonActivo" >
                   
                         Tabla 1. Usuarios.
@@ -312,7 +468,8 @@
                       </div>
                                           <table class="tabla_style Tabla1" title="Tabla 1.Usuarios">
                                           <thead>
-                                                                         <tr>
+                               <!--
+                                                                 <tr id="encabezadosT1">
                                                                           <th title="Numero de Fila">
                                                                                                                         
                                                                  </th>
@@ -452,6 +609,151 @@
 
 
                                                                          </tr>
+                                 
+                                                                         -->
+<tr id="encabezadosT1">
+                                                                          <th title="Numero de Fila" data-columna="NFila">
+                                                                                                                        
+                                                                 </th>
+                                                                               
+                                                                                  
+                                                                               <th                                  
+                                                                                     data-columna="ProgramaT_1">                                                              
+                                                                                   Programas académicos, servicios o actividades que realiza la dependencia.
+                                                                                  <button                                                                                      
+                                                                                         class="abrir-observaciones"                                                
+                                                                                         type="button"                                                                      
+                                                                                        data-observacion="ObsProgramaAcademicoDPO"                                                                             
+                                                                                         data-duda="DudaProgramaAcademicoDep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                                   
+                                                                                                                                                                     </th>
+                                                                              
+                                                          
+                                                                              <th data-columna="UsuariosH1T_1"> 
+                                                                              <textarea  id="UsuariosHAnio1" title="Matrícula Hombres 1">
+                                                                               </textarea>
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosHAnio1DPO"
+                                                                                         data-duda="DudaAlumnosHAnio1DPO">
+                                                                                          Observaciones
+                                                                                   </button>                                                                         
+                                                                              </th>                                                                
+                                                                                                                                                      
+                                                                              <th data-columna="UsuariosM1T_1"> 
+                                                                              <textarea  id="UsuariosMAnio1" title="Matrícula Mujeres 1">
+                                                                               </textarea>
+                                                                                          <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                                
+                                             
+                                                                                        data-observacion="ObsAlumnosMAnio1DPO"
+                                                                                         data-duda="DudaAlumnosMAnio1Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosH2T_1"> 
+                                                                              <textarea  id="UsuariosHAnio2" title="Matrícula Hombres 2">
+                                                                                </textarea>          
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosHAnio2DPO"
+                                                                                         data-duda="DudaAlumnosHAnio2Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM2T_1"> 
+                                                                              <textarea   id="UsuariosMAnio2" title="Matrícula Mujeres 2">
+                                                                                </textarea>        
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosMAnio2DPO"
+                                                                                         data-duda="DudaAlumnosMAnio2Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                          
+                                                                              <th data-columna="UsuariosH3T_1"> 
+                                                                              <textarea  id="UsuariosHAnio3" title="Matrícula Hombres 3">
+                                                                              </textarea>            
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosHAnio3DPO"
+                                                                                         data-duda="DudaAlumnosHAnio3Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM3T_1"> 
+                                                                              <textarea   id="UsuariosMAnio3" title="Matrícula Mujeres 3">  
+                                                                                </textarea>         
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosMAnio3DPO"
+                                                                                         data-duda="DudaAlumnosMAnio3Dep">
+                                                                                          Observaciones
+                                                                                   </button>                                                 
+                                                                              </th>
+                                                          
+                                                                             <th data-columna="UsuariosH4T_1"> 
+                                                                              <textarea  id="UsuariosHAnio4" title="Matrícula Hombres 4">
+                                                                                </textarea>         
+                                                                                <button
+                                                                                         class="abrir-observaciones"                                                         
+                                                                                         type="button"                                                         
+                                                                                        data-observacion="ObsAlumnosHAnio4DPO"                               
+                                                                                         data-duda="DudaAlumnosHAnio4Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM4T_1"> 
+                                                                              <textarea   id="UsuariosMAnio4" title="Matrícula Mujeres 4">  
+                                                                                </textarea>          
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosMAnio4DPO"
+                                                                                         data-duda="DudaAlumnosMAnio4Dep">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                              </th>
+
+                                                                              
+                                                                              <th data-columna="UsuariosH5T_1"> 
+                                                                              <textarea  id="UsuariosHAnio5" title="Matrícula Hombres 5">
+                                                                                </textarea>          
+                                                                                <button
+                                                                                         class="abrir-observaciones"                                                 
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosHAnio5DPO"
+                                                                                         data-duda="DudaAlumnosHAnio5Dep">
+                                                                                          Observaciones
+                                                                                   </button>                                                        
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM5T_1"> 
+                                                                              <textarea   id="UsuariosMAnio5" title="Matrícula Mujeres 5">  
+                                                                               </textarea>
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAlumnosMAnio5DPO"
+                                                                                         data-duda="DudaAlumnosMAnio5Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+
+
+                                                                         </tr>
+
+
+
                                                                   </thead>
                                           
                                                                   <tbody id="tablaBody">
@@ -464,7 +766,7 @@
 
                                           <table class="tabla_style Tabla1" title="Tabla 1_1 Profesores y Administrativos">
                                           <thead>
-                                                                         <tr>
+ <!--                                                                        <tr id="encabezadosT1_1">
                                                                           <th title="Numero de Fila">
                                                                                                                         
                                                                  </th>
@@ -597,7 +899,145 @@
                                                                               </th>
 
                                                                          </tr>
-                                                                  </thead>
+                                                                        -->
+                                                                  <tr id="encabezadosT1_1">
+                                                                          <th title="Numero de Fila" data-columna="NFila_T1_1">
+                                                                                                                        
+                                                                 </th>
+                                                                      
+                                                                              <th title="División, Departamento o Jefatura.  " data-columna="Programa_T1_1">
+                                                                                   División, Departamento o Jefatura. 
+                                                                                   <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsNumProfSupPosgDPO"
+                                                                                         data-duda="DudaNumProfSupPosgDep">
+                                                                                          Observaciones
+                                                                                   </button>    
+                                                                              </th>
+                                                          
+                                                                              <th data-columna="UsuariosH1T1_1"> 
+                                                                              <textarea  id="UsuariosAHAnio1" title="Número de Profesores y Administrativos Hombres 1">
+                                                                                </textarea>        
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAHAnio1DPO"
+                                                                                         data-duda="DudaUsuariosAHAnio1DPO">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>   
+                                          
+                                                                              <th data-columna="UsuariosM1T1_1"> 
+                                                                              <textarea  id="UsuariosAMAnio1" title="Número de Profesores y Administrativos Mujeres 1">
+                                                                                </textarea>        
+                                                                                <button
+                                                                                         class="abrir-observaciones"                                             
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAMAnio1DPO"
+                                                                                         data-duda="DudaUsuariosAMAnio1Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosH2T1_1"> 
+                                                                              <textarea  id="UsuariosAHAnio2" title="Número de Profesores y Administrativos Hombres 2">
+                                                                                </textarea>           
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAHAnio2DPO"
+                                                                                         data-duda="DudaUsuariosAHAnio2Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM2T1_1"> 
+                                                                              <textarea   id="UsuariosAMAnio2" title="Número de Profesores y Administrativos Mujeres 2">
+                                                                                </textarea>           
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAMAnio2DPO"
+                                                                                         data-duda="DudaUsuariosAMAnio2Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                          
+                                                                              <th data-columna="UsuariosH3T1_1"> 
+                                                                              <textarea  id="UsuariosAHAnio3" title="Número de Profesores y Administrativos Hombres 3">
+                                                                                </textarea>           
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAHAnio3DPO"
+                                                                                         data-duda="DudaUsuariosAHAnio3Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM3T1_1"> 
+                                                                              <textarea   id="UsuariosAMAnio3" title="Número de Profesores y Administrativos Mujeres 3">
+                                                                                </textarea>           
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAMAnio3DPO"
+                                                                                         data-duda="DudaUsuariosAMAnio3Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+
+
+                                                                              <th data-columna="UsuariosH4T1_1"> 
+                                                                              <textarea  id="UsuariosAHAnio4" title="Número de Profesores y Administrativos Hombres 4">
+                                                                                </textarea>         
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAHAnio4DPO"
+                                                                                         data-duda="DudaUsuariosAHAnio4Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM4T1_1"> 
+                                                                              <textarea   id="UsuariosAMAnio4" title="Número de Profesores y Administrativos Mujeres 4">
+                                                                               </textarea>
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAMAnio4DPO"
+                                                                                         data-duda="DudaUsuariosAMAnio4Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+
+                                                                              <th data-columna="UsuariosH5T1_1"> 
+                                                                              <textarea  id="UsuariosAHAnio5" title="Número de Profesores y Administrativos Hombres 5">
+                                                                               </textarea>
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAHAnio5DPO"
+                                                                                         data-duda="DudaUsuariosAHAnio5Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+                                                                              <th data-columna="UsuariosM5T1_1"> 
+                                                                              <textarea   id="UsuariosAMAnio5" title="Número de Profesores y Administrativos Mujeres 5">
+                                                                              </textarea>      
+                                                                                <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsUsuariosAMAnio5DPO"
+                                                                                         data-duda="DudaUsuariosAMAnio5Dep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                              </th>
+
+                                                                         </tr>
+
+
+                                                                  
+                                                                  
+                                                                      </thead>
                                           
                                                                   <tbody id="tablaBody1_1">
                                                                           
@@ -613,7 +1053,23 @@
 
 
 <div class="paso" id="paso3">  
+                                
 
+
+                              <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT2"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T2"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT2" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT2"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
 
 
 
@@ -656,7 +1112,7 @@
 
                                <table class="tabla_style Tabla2" title="Tabla3.Infraesctructura">
                                <thead>
-                                                              <tr>
+<!--                                                              <tr id="encabezadosT2">
                                                                 <th title="Numero de Fila">
                                                                                                                         
                                                                   </th>
@@ -762,6 +1218,116 @@
                                
                                                                    
                                                               </tr>
+-->
+
+                                                               <tr id="encabezadosT2">
+                                                                <th title="Numero de Fila" data-columna="NFila_T2">
+                                                                                                                        
+                                                                  </th>
+                                                                   <th title=" LOC Edificio" data-columna="LOC_EdT2R">
+                                                                        LOC del Edificio    
+                                                                                   <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsLOCEdificioDPO_T2"
+                                                                                         data-duda="DudaLOCEdificioDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                      </th>
+
+                                                                   <th title="Edificio" data-columna="Edif_T2">
+                                                                        Nombre del Edificio    
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsEdificioDPO_T2"
+                                                                                         data-duda="DudaEdificioDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                      </th>
+                                               
+                                                                   <th title="Nivel" data-columna="Nivel_T2">
+                                                                        Nivel (Planta)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsNivelDPO_T2"
+                                                                                         data-duda="DudaObsNivelDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>   
+                                                                   
+                                                                    <th title="LOCEspacio" data-columna="LOCEspacio_T2">
+                                                                        LOC-Espacio 
+                                                                                   <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsLOCEspacioDPO_T2"
+                                                                                         data-duda="DudaLOCEspacioDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>
+
+                                                                   <th title="Espacio" data-columna="Espacio_T2">
+                                                                        Espacio (Aulas, Laboratorios, Área administrativa, etc.)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsEspacioDPO_T2"
+                                                                                         data-duda="DudaEspacioDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>
+                                                                   <th title="Largo" data-columna="Largo_T2">
+                                                                       Largo del espacio  (M)
+                                                                       <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsLargoDPO_T2"
+                                                                                         data-duda="DudaLargoDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>
+                                                                   <th title="Ancho" data-columna="Ancho_T2">
+                                                                       Ancho del espacio  (M)
+                                                                       <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAnchoDPO_T2"
+                                                                                         data-duda="DudaAnchoDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>
+                               
+                                                                   <th title="Alumnos" data-columna="Alumnos_T2">
+                                                                        Número de Alumnos o personas  atendidas por espacio (Capacidad, para cuantos)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsNumeroAlumnosDPO_T2"
+                                                                                         data-duda="DudaNumeroAlumnosDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th> 
+                                                                   
+                                                                   <th title="HorasServicio" data-columna="Horas_T2">
+                                                                       Horas de servicio(Por semana)
+                                                                       <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsHorasDPO_T2"
+                                                                                         data-duda="DudaHorasDep_T2">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                   </th>
+                                                                   <th  data-acciones>
+                                                                       
+                                                                   </th>
+                               
+                                                                   
+                                                              </tr>
+
+
                                                        </thead>
                                
                                                        <tbody id="tablaBody2">
@@ -776,6 +1342,23 @@
   </div>
 
 <div class="paso" id="paso4">
+                                
+
+
+                              <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT3"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T3"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT3" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT3"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
 
 
                              <fieldset class="TablaFS"> 
@@ -815,7 +1398,7 @@
                      <div class="Tabla3yPlanos">
                              <table class="tabla_style Tabla3" title="Tabla de Registro de Necesidades">
                              <thead>
-                                                            <tr>
+<!--                                                            <tr id="encabezadosT3">
                                                               <th title="Numero de Fila">
                                                                                                                         
                                                                  </th>
@@ -840,7 +1423,37 @@
                                                                                           Observaciones
                                                                                    </button>
                                                                  </th>
-                                                             </tr>    
+                                                             </tr>
+-->
+                                                             
+
+                                                                 <tr id="encabezadosT3">
+                                                              <th title="Numero de Fila" data-columna="NFila_T3">
+                                                                                                                        
+                                                                 </th>
+                                                                 <th title="Edificio" data-columna="Edificio_T3">
+                                                                      Nombre del Edificio   
+                                                                      <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsEdificioDPO_T3"
+                                                                                         data-duda="DudaEdificioDep_T3">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                 </th>
+                                             
+                                                                 <th title="MetrosCuadrados" data-columna="M2_T3">
+                                                                      Metros Cuadrados 
+                                                                      <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsMetrosCuadradosDPO_T3"
+                                                                                         data-duda="DudaMetrosCuadradosDep_T3">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                 </th>
+                                                             </tr>
+
                                                                  </thead>
                              
                                                      <tbody id="tablaBody3">
@@ -855,6 +1468,8 @@
 
                                                                  <table class="tabla_style TablaP" title="Tabla de Planos">
                                                     <thead>
+<!--
+                                                      <tr id="encabezadosTP">
                                                                  <th title ="Planos">
                                                                         Planos
                                                                        <button
@@ -866,6 +1481,23 @@
                                                                                    </button>
                                                                  </th>
                                                             </tr>
+-->
+                                                            
+                                                     <tr id="encabezadosTP">
+                                                                 <th title ="Planos" data-columna="Planos_TP">
+                                                                        Planos
+                                                                       <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsPlanosDPO"
+                                                                                         data-duda="DudaPlanosDep">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                 </th>
+                                                            </tr>
+                                                     
+                                                      
+
                                                      </thead>
                              
                                                      <tbody id="tablaBodyP">
@@ -881,6 +1513,24 @@
 
 <div class="paso" id="paso5">
                  
+
+
+
+
+                                <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaTC"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="TC"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoTC" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoTC"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
 
 
                                 <fieldset class="TablaFS"> 
@@ -921,7 +1571,7 @@
                  
                                 <table class="TablaCotizaciones" title="Tabla de Registro de Necesidades">
                                 <thead>
-                                                               <tr>
+<!--                                                               <tr id="encabezadosTC">
                                                                 <th title="Numero de Fila">
                                                                                                                         
                                                                  </th>
@@ -994,7 +1644,85 @@
                                                                     </th>
                                                                     
                                                                </tr>
-                                                        </thead>
+-->                                                               
+   <tr id="encabezadosTC">
+                                                                <th title="Numero de Fila" data-columna="NFilaTC">
+                                                                                                                        
+                                                                 </th>
+                                                                    <th title="Nombre Cotizacion de Adquisicion General Alternativa 1" class="paso" data-columna="nombreCotizacion_TC">
+                                                                         Nombre  de la Cotización de Adquisición General Alternativa 1
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsNombreCotDPO_T3"
+                                                                                         data-duda="DudaNombreCotDep_T3">
+                                                                                          Observaciones
+                                                                                   </button>     
+                                                                    </th>    
+
+                                                                    <th title="Cotizacion de Adquisicion General Alternativa 1" data-columna="Cotizacion1_TC">
+                                                                         Cotización de Adquisición General Alternativa 1
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCotDPO_T3"
+                                                                                         data-duda="DudaCotDep_T3">
+                                                                                          Observaciones
+                                                                                   </button>     
+                                                                    </th>
+                                                
+
+                                                                    <th title="Año" data-columna="anioCotizacion1_TC">
+                                                                         Año
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAnio1DPO_T3"
+                                                                                         data-duda="DudaAnio1Dep_T3">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>   
+                                
+                                                                    
+                                                                    <th title="Nombre Cotizacion de Adquisicion General Alternativa 2" class="paso" data-columna="nombreCotizacion2_TC">
+                                                                         Nombre  de la Cotización de Adquisición General Alternativa 2
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsNombreCot2DPO_T3"
+                                                                                         data-duda="DudaNombreCot2Dep_T3">
+                                                                                          Observaciones
+                                                                                   </button>     
+                                                                    </th>
+                                                                    
+                                                                    <th title="Cotizacion de Adquisicion General Alternativa 2" data-columna="Cotizacion2_TC">
+                                                                         Cotización de Adquisición General Alternativa 2
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCot2DPO_T3"
+                                                                                         data-duda="DudaCot2Dep_T3">
+                                                                                          Observaciones
+                                                                                   </button>     
+                                                                    </th>
+                                                
+                                                                    <th title="Año" data-columna="anioCotizacion2_TC">
+                                                                         Año
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsAnio2DPO_T3"
+                                                                                         data-duda="DudaAnio2Dep_T3">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+                                                                    
+                                                               </tr>
+
+                                                      
+
+
+                                                       </thead>
                                 
                                                         <tbody id="tablaCotizaciones">
                                                                 
@@ -1017,6 +1745,24 @@
 
 
 <div class="paso" id="paso6">
+
+
+
+                                <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT4"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T4"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT4" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT4"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
 
                                 <fieldset class="TablaFS"> 
                                 <legend class="TablaLeg titulos" >Tabla 4. Demanda </legend>
@@ -1055,7 +1801,7 @@
                  
                                 <table class="Tabla4" title="Tabla de Registro de Necesidades">
                                 <thead>
-                                                               <tr>
+<!--                                                               <tr id="encabezadosT4">
                                                                     <th title="Numero de Fila">
                                                                                                                         
                                                                      </th>
@@ -1201,6 +1947,159 @@
                                                                     </th>
                                                                     
                                                                </tr>
+
+                                                               -->
+
+                                                        <tr id="encabezadosT4">
+                                                                    <th title="Numero de Fila" data-columna="NFilaT4">
+                                                                                                                        
+                                                                     </th>
+                                                                    <th title="ProgramaAcadémico" data-columna="ProgramaAcademico_T4">
+                                                                         Programas académicos, Departamentos, jefaturas, servicios o actividades que realiza la dependencia.
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsProgramaAcademicoDPO_T4"
+                                                                                         data-duda="DudaProgramaAcademicoDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>     
+                                                                    </th>
+                                                
+                                                                    <th title="Espacio" data-columna="Espacio_T4">
+                                                                         Espacio
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsEspacioDPO_T4"
+                                                                                         data-duda="DudaEspacioDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>   
+                                
+                                                                    <th title="Clave" data-columna="Clave_T4">
+                                                                         Clave CUCOP
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsClaveCUCOPDPO_T4"
+                                                                                         data-duda="DudaClaveCUCOPDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+                                                                    <th title="Equipo" data-columna="nombreDelEquipo_T4">
+                                                                        Nombre genérico del equipo
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsComponenteDPO_T4"
+                                                                                         data-duda="DudaComponenteDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+                                                                    <th title="Cantidad" data-columna="cantidad_T4">
+                                                                        Cantidad de Equipos solicitados
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCantidadDPO_T4"
+                                                                                         data-duda="DudaCantidadDep_T4">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                    </th>
+                                
+                                                                    <th title=" Especificaciones Técnicas del Equipo" data-columna="especificaciones_T4">
+                                                                         Características /Especificaciones Técnicas 
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCaracteristicasDPO_T4"
+                                                                                         data-duda="DudaCaracteristicasDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th> 
+                                                                    
+                                                                    <th title="Justificación (Equipo no Existente, Sustitución o Complemento)" data-columna="justificacion_T4">
+                                                                        Justificación Porque se requiere el equipo; las cantidades; las funciones que realizara; Mejora operativa obtenida
+                                                                          <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsJustificacionDPO_T4"
+                                                                                         data-duda="DudaJustificacionDep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                      </th>
+                                                                    
+
+
+                                                                    <th title="Precio unitario Adquisición Alternativa 1 (Sin IVA)" data-columna="precio_T4">
+                                                                        Precio unitario Adquisición Alternativa 1 (Sin IVA)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsPrecio1DPO_T4"
+                                                                                         data-duda="DudaPrecio1Dep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+                                                                    
+                                                                    <th title="Precio Total con IVA"  data-columna="precioTotal_T4">
+                                                                        Precio Total con IVA
+                                                                    </th>
+
+                                                                    <th title="Nombre del Archivo de la Cotización de Adquisición" data-columna="nombreCotizacion_T4">
+                                                                        Nombre de la Cotización (En la tabla anterior)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCotizacion1DPO_T4"
+                                                                                         data-duda="DudaCotizacion1Dep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+
+
+                                                                    <th title="Cotización de Adquisición" class="paso" data-columna="Cotizacion1_T4">
+                                                                        Cotización de Adquisición
+                                                                        
+                                                                    </th>
+                                                                    
+                                                                    <th title="Precio unitario Adquisición Alternativa 1 (Sin IVA)" data-columna="precio2_T4">
+                                                                        Precio unitario Adquisición Alternativa 2 (Sin IVA)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsPrecio2DPO_T4"
+                                                                                         data-duda="DudaPrecio2Dep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>
+
+                                                                    <th title="Precio 2 Total con IVA"  data-columna="precioTotal2_T4">
+                                                                        Precio Total 2 con IVA
+                                                                        
+                                                                    </th>
+
+                                
+                                                                    <th title="Nombre del Archivo de la Cotización de Adquisición 2" data-columna="nombreCotizacion2_T4">
+                                                                        Nombre de la Cotización2 (En la tabla anterior)
+                                                                        <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsCotizacion2DPO_T4"
+                                                                                         data-duda="DudaCotizacion2Dep_T4">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th>   
+
+                                                                    <th title="Cotización de Adquisición 2" class="paso" data-columna="Cotizacion2_T4">
+                                                                        Cotización de Adquisición 2
+                                                                    </th>
+                                                                    
+                                                               </tr>
+
+
+
+
                                                         </thead>
                                 
                                                         <tbody id="tablaBody4">
@@ -1216,8 +2115,22 @@
 
 <div class="paso" id="paso7">
 
-
-                                  
+                                 
+                                      
+                                <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT5"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T5"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT5" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT5"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>   
   
                                 <fieldset class="TablaFS"> 
                                 <legend class="TablaLeg titulos" >Tabla 5.Oferta directa con la demanda-Equipo existente con el que cuenta la dependencia </legend>
@@ -1259,7 +2172,7 @@
                       
                               <table class="Tabla5" title="Tabla de Registro de Necesidades">
                                 <thead>
-                                                               <tr>
+<!--                                                               <tr id="encabezadosT5">
                                                                 <th title="Numero de Fila">
                                                                                                                         
                                                                  </th>
@@ -1322,6 +2235,73 @@
                                                                                    </button> 
                                                                     </th> 
                                                                </tr>
+-->                                                              
+                                                               <tr id="encabezadosT5">
+                                                                <th title="Numero de Fila" data-columna="NFilaT5">
+                                                                                                                        
+                                                                 </th>
+                                                                    <th title="ProgramaAcadémico"  data-columna="ProgramaAcademico_T5">
+                                                                         Programas académicos, Departamentos, jefaturas, servicios o actividades que realiza la dependencia.     
+                                                                    </th>
+                                                
+                                                                    <th title="Espacio" data-columna="Espacio_T5">
+                                                                         Espacio
+                                                                    </th>   
+                                
+                                                                    
+                                                                    <th title="Equipo" data-columna="nombreDelEquipo_T5">
+                                                                        Nombre genérico del equipo
+                                                                    </th>
+                                                                    
+                                                                    <th title=" Especificaciones y Desempeño Operativo" data-columna="especificaciones_T5">
+                                                                         Especificaciones y Desempeño Operativo 
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                         aria-label="Especificaciones y Desempeño Operativo"
+                                                                                        data-observacion="ObsEspecificaciones_T5"
+                                                                                         data-duda="DudaEspecificaciones_T5">
+                                                                                          Observaciones
+                                                                                   </button>
+                                                                    </th> 
+                                                                    
+                                                                    <th title="Cuantos equipos en mal estado (obsoletos, a remplazar)" data-columna="MalEstado_T5">
+                                                                         Cuantos equipos en mal estado (obsoletos, a remplazar)
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                         aria-label="Cuantos equipos en mal estado (obsoletos, a remplazar)"
+                                                                                        data-observacion="ObsMalEstado_T5"
+                                                                                         data-duda="DudaMalEstado_T5">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                    </th>
+                                                                    
+                                                                    
+                                                                    <th title="Cuantos equipos  en estado regular (útiles)" data-columna="EstadoReg_T5">
+                                                                         Cuantos equipos  en estado regular (útiles)
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsEstadoRegular_T5"
+                                                                                         data-duda="DudaEstadoRegular_T5">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                    </th>
+                                                                    <th title="Cuantos equipos  en buen estado (útiles)" data-columna="BuenEstado_T5">
+                                                                         Cuantos equipos  en buen estado (útiles)
+                                                                         <button
+                                                                                         class="abrir-observaciones"
+                                                                                         type="button"
+                                                                                        data-observacion="ObsBuenEstado_T5"
+                                                                                         data-duda="DudaBuenEstado_T5">
+                                                                                          Observaciones
+                                                                                   </button> 
+                                                                    </th> 
+                                                               </tr> 
+
+
+
                                                         </thead>
                                 
                                                         <tbody id="tablaBody5">
@@ -2596,7 +3576,7 @@
                                                                    style="resize:none;"
                                                      readonly></textarea></td>
                                               </tr>
-            
+                                          
 
 
                     </tbody>
