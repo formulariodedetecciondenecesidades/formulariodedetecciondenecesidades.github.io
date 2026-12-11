@@ -96,27 +96,7 @@
 
                     <br>
                     
-<div class="bloque-botones BotIzquierda" >
-                                  <div class="anio">
-                                       <button class="BotonChico"  type="button" id="cargarAnio">Actualizar el año inicial para la tabla </button>   
-                                        <input class="EdicionAnio" id="encabezados" name="EdicionAnio" placeholder="año" >
-                                  </div>                                  
-
-                                        
-
-                                      </div>
-
-
-                               
-
-
-                      <div class="bloque-botones Botderecha">
-                              <button type="button" id="convertirSolicitudes"> Convertir solicitudes a borradores
-                                        </button>
-                                        
-                                        <button type="button"  class="BotonChico" id="exportarExcel"> Crear FDN
-                                        </button>
-                      </div>
+                            
                         
                     
                       <!-- <div class="bloque-botones">
@@ -257,7 +237,25 @@
 
 
 </div>
+ 
+<div class="bloque-botones BotIzquierda" >
+                                      <div class="anio">
+                                                <button class="BotonChico"  type="button" id="cargarAnio">Actualizar el año inicial para la tabla </button>   
+                                                <input class="EdicionAnio" id="encabezados" name="EdicionAnio" placeholder="año" >
+                                     </div>                                  
+                            </div>
 
+
+                               
+
+
+                      <div class="bloque-botones Botderecha">
+                              <button type="button" id="convertirSolicitudes"> Convertir solicitudes a borradores
+                                        </button>
+                                        
+                                        <button type="button"  class="BotonChico" id="exportarExcel"> Crear FDN
+                                        </button>
+                      </div>
 <div id="resultadoFDN"></div>
 
  
@@ -394,36 +392,7 @@
 
 
 <div class="paso " id="paso2">  
-                                          <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT1" 
-                                                  id="agregarColumnaT1"
-                                                  class="agregar-columna"
-                                                  data-tabla="T1"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT1" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT1"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
-
-                             <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT1_1"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="T1_1"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT1_1" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT1_1"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
+                                          
 
                                           <fieldset class="TablaFS"> 
                                           <legend class="TablaLeg titulos" >Tabla 1.Usuarios</legend>
@@ -466,6 +435,38 @@
                       </button>
                        
                       </div>
+                       <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT1" 
+                                                  id="agregarColumnaT1"
+                                                  class="agregar-columna"
+                                                  data-tabla="T1"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT1" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT1"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
+                             <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT1_1"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T1_1"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT1_1" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT1_1"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
+
                                           <table class="tabla_style Tabla1" title="Tabla 1.Usuarios">
                                           <thead>
                                <!--
@@ -1056,20 +1057,7 @@
                                 
 
 
-                              <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT2"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="T2"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT2" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT2"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
+                              
 
 
 
@@ -1079,7 +1067,14 @@
                                
 
           <div class="pestañas">
-           
+              
+
+              <button type="button" class="pagina" onclick="siguiente(3,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+
               <button type="button" class="pagina" onclick="siguiente(3,2)">
                 Tabla 1. Usuarios
               </button>
@@ -1109,6 +1104,22 @@
               
            
            </div>
+
+            <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT2"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T2"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT2" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT2"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
+
 
                                <table class="tabla_style Tabla2" title="Tabla3.Infraesctructura">
                                <thead>
@@ -1345,27 +1356,22 @@
                                 
 
 
-                              <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT3"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="T3"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT3" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT3"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
+                              
 
 
                              <fieldset class="TablaFS"> 
                              <legend class="TablaLeg titulos" >Tabla 2. Infraestructura general y planos</legend>
                              
                 <div class="pestañas">
-                
+                    
+                   <button type="button" class="pagina" onclick="siguiente(4,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+
+
+
                    <button type="button" class="pagina" onclick="siguiente(4,2)">
                      Tabla 1. Usuarios
                    </button>
@@ -1395,6 +1401,23 @@
                    
                </div>
 
+
+
+
+               <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT3"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T3"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT3" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT3"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
                      <div class="Tabla3yPlanos">
                              <table class="tabla_style Tabla3" title="Tabla de Registro de Necesidades">
                              <thead>
@@ -1517,27 +1540,21 @@
 
 
 
-                                <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaTC"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="TC"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoTC" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoTC"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
+
 
 
                                 <fieldset class="TablaFS"> 
                                 <legend class="TablaLeg titulos" >Cotizaciones </legend>
                                 
                  <div class="pestañas">
+                     
+                     <button type="button" class="pagina" onclick="siguiente(5,0)"  >
                   
+                        Configuracion
+                      
+                      </button>
+
+
                      <button type="button" class="pagina" onclick="siguiente(5,2)">
                        Tabla 1. Usuarios
                      </button>
@@ -1568,7 +1585,21 @@
                      
                  
                  </div>
-                 
+
+                                                 <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaTC"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="TC"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoTC" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoTC"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
                                 <table class="TablaCotizaciones" title="Tabla de Registro de Necesidades">
                                 <thead>
 <!--                                                               <tr id="encabezadosTC">
@@ -1748,20 +1779,7 @@
 
 
 
-                                <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT4"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="T4"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT4" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT4"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>
+                                
 
 
                                 <fieldset class="TablaFS"> 
@@ -1770,6 +1788,13 @@
 
                    <div class="pestañas">
                     
+                        <button type="button" class="pagina" onclick="siguiente(6,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+
+                       
                        <button type="button" class="pagina" onclick="siguiente(6,2)">
                          Tabla 1.Usuarios
                        </button>
@@ -1799,6 +1824,22 @@
                        
                    </div>
                  
+
+
+                   <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT4"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T4"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT4" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT4"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
                                 <table class="Tabla4" title="Tabla de Registro de Necesidades">
                                 <thead>
 <!--                                                               <tr id="encabezadosT4">
@@ -2117,20 +2158,7 @@
 
                                  
                                       
-                                <div class="bloque-botones  ">         
-                                          <button type="button" 
-                                                  id="agregarColumnaT5"
-                                                  class="agregar-columna configuracion-columna"
-                                                  data-tabla="T5"
-                                                  >Agregar Columna</button> 
-                                          <input type="text" id="EncabezadoT5" placeholder="Escribe el titulo de tu nueva columna">
-                                          <select id="tipoDeCampoT5"    class="TS" >
-                                                     <option value="">-- Selecciona el tipo de Campo--</option>
-                                                    <option value="select">Lista desplegable</option>
-                                                    <option value="textarea">Cuadro de texto regular</option>
-                                                    <option value="input">campo de texto pequeño</option>
-                                          </select>                   
-                             </div>   
+                                   
   
                                 <fieldset class="TablaFS"> 
                                 <legend class="TablaLeg titulos" >Tabla 5.Oferta directa con la demanda-Equipo existente con el que cuenta la dependencia </legend>
@@ -2138,6 +2166,13 @@
 
                     <div class="pestañas">
                      
+                        <button type="button" class="pagina" onclick="siguiente(7,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+                         
+
                         <button type="button" class="pagina" onclick="siguiente(7,2)">
                           Tabla 1. Usuarios
                         </button>
@@ -2167,7 +2202,20 @@
                         </button>
                         
                          </div >   
-                      
+                         <div class="bloque-botones  ">         
+                                          <button type="button" 
+                                                  id="agregarColumnaT5"
+                                                  class="agregar-columna configuracion-columna"
+                                                  data-tabla="T5"
+                                                  >Agregar Columna</button> 
+                                          <input type="text" id="EncabezadoT5" placeholder="Escribe el titulo de tu nueva columna">
+                                          <select id="tipoDeCampoT5"    class="TS" >
+                                                     <option value="">-- Selecciona el tipo de Campo--</option>
+                                                    <option value="select">Lista desplegable</option>
+                                                    <option value="textarea">Cuadro de texto regular</option>
+                                                    <option value="input">campo de texto pequeño</option>
+                                          </select>                   
+                             </div>
                       
                       
                               <table class="Tabla5" title="Tabla de Registro de Necesidades">
@@ -2330,7 +2378,13 @@
                                 
 
            <div class="pestañas">
-                    
+                       
+                       <button type="button" class="pagina" onclick="siguiente(8,0)"  >
+                  
+                        Configuracion
+                      
+                      </button>
+                       
                        <button type="button" class="pagina" onclick="siguiente(8,2)">
                          Tabla 1. Usuarios
                        </button>
@@ -3760,3 +3814,4 @@
 
 
 </html>
+
