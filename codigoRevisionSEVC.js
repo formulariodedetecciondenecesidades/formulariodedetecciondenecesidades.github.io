@@ -1,3 +1,24 @@
+let columnasExtra = {
+    T1: [],
+    T1_1: [],
+    T2: [],
+    T3: [],
+    TP: [],
+    TC: [],
+    T4: [],
+    T5: [],
+    columnasOriginalesOcultas: {}
+};
+
+
+
+
+
+let configuracionLista = false;
+let guardandoConfiguracion = false;
+
+
+
 const tbody  = document.getElementById("tablaBody");
 const tbody1 = document.getElementById("tablaBody1_1");
 const tbody2 = document.getElementById("tablaBody2");
@@ -8,17 +29,153 @@ const tbodyC = document.getElementById("tablaCotizaciones");
 const tbody5 = document.getElementById("tablaBody5");
 const tbody7 = document.getElementById("tablaBody7");
 
-function agregarFila(){
+
+
+function prepararConfiguracionColumnasExtra() {
+
+    document.querySelectorAll(".agregar-columna")
+        .forEach(boton => {
+
+            const tabla = boton.dataset.tabla;
+
+            const tipo = document.getElementById(
+                `tipoDeCampo${tabla}`
+            );
+
+            if (!tipo) return;
+
+            if (document.getElementById(`Opciones${tabla}`)) return;
+
+            const opciones = document.createElement("textarea");
+
+            opciones.id = `Opciones${tabla}`;
+            opciones.placeholder = "Escribe una opción por renglón";
+            opciones.className = "configuracion-columna";
+            opciones.rows = 4;
+
+            const informacion = document.createElement("textarea");
+
+            informacion.id = `Informacion${tabla}`;
+            informacion.placeholder = "Información del encabezado";
+            informacion.className = "configuracion-columna";
+            informacion.rows = 3;
+
+            tipo.after(opciones, informacion);
+
+            function mostrarOpciones() {
+
+                opciones.hidden = tipo.value !== "select";
+
+            }
+
+            tipo.addEventListener("change", mostrarOpciones);
+
+            mostrarOpciones();
+
+        });
+
+}
+
+prepararConfiguracionColumnasExtra();
+
+
+
+
+
+
+
+
+
+
+function agregarMarcasColor(fila, revision) {
+    for (const celda of fila.cells) {
+        if (celda.querySelector('.marca-color-revision')) continue;
+
+        // Usar el nombre del campo RO cuando exista (no su data-campo).
+        const ro = celda.querySelector('.check-verificacion[name$="RO"]');
+        const campo = celda.querySelector(
+            'input[name]:not([type="hidden"]):not([type="checkbox"]):not([type="file"]):not(.check-verificacion), textarea[name], select[name]'
+        ) || celda.querySelector('input[type="file"][name]');
+        let nombre = ro ? ro.name.slice(0, -2) : campo?.name;
+        if (!nombre) continue; // No marca el número ni las acciones de fila.
+
+        // En T4, revisión usa URL y dependencias usa input file.
+        nombre = nombre.replace(/^url(?=CotizacionAdquisicion2?_T4R\d+$)/i, '');
+
+        const marca = document.createElement('input');
+        marca.type = 'hidden';
+        // El prefijo y mayúsculas evitan interferir con los selectores
+        // y las búsquedas de nombres de cotizaciones del código existente.
+        marca.name = `Color_${nombre.toUpperCase()}`;
+        marca.className = 'marca-color-revision';
+        marca.value = '';
+        celda.appendChild(marca);
+
+        if (!revision) continue;
+
+        const controles = document.createElement('div');
+        controles.className = 'marcas-revision';
+        controles.setAttribute('role', 'group');
+        controles.setAttribute('aria-label', 'Color de revisión');
+        const etiquetas = { Am: 'Amarillo', Az: 'Azul', R: 'Rojo' };
+
+        for (const color of ['Am', 'Az', 'R']) {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'marca-revision-boton';
+            boton.dataset.marca = color;
+            boton.textContent = color;
+            boton.title = etiquetas[color];
+            boton.setAttribute('aria-label', etiquetas[color]);
+            boton.setAttribute('aria-pressed', 'false');
+
+            boton.addEventListener('click', () => {
+                // Pulsar nuevamente el mismo color quita la marca.
+                marca.value = marca.value === color ? '' : color;
+                pintarMarcaRevision(marca);
+                // Dispara el autoguardado que ya escucha el evento input.
+                marca.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            controles.appendChild(boton);
+        }
+        celda.appendChild(controles);
+    }
+}
+
+function pintarMarcaRevision(marca) {
+    const celda = marca.closest('td');
+    if (!celda) return;
+    const color = ['Am', 'Az', 'R'].includes(marca.value) ? marca.value : '';
+    marca.value = color;
+    if (color) {
+        celda.dataset.colorRevision = color;
+    } else {
+        delete celda.dataset.colorRevision;
+    }
+    celda.querySelectorAll('.marca-revision-boton').forEach(boton => {
+        boton.setAttribute('aria-pressed', String(boton.dataset.marca === color));
+    });
+}
+
+// Llamar al final de restaurarTabla(data), en los dos archivos JS.
+function restaurarColoresRevision(data) {
+    document.querySelectorAll('#miFormulario .marca-color-revision').forEach(marca => {
+        marca.value = data?.[marca.name] ?? '';
+        pintarMarcaRevision(marca);
+    });
+}
+
+function agregarFila(columnas = columnasExtra){
   const tbody = document.getElementById("tablaBody");
   const i = obtenerNumeroFila1();
   const fila = document.createElement("tr");
-fila.innerHTML = `
+ fila.innerHTML = `
 
-    <td>
+    <td data-columna="NFila">
         ${i}
     </td>
 
-    <td>
+    <td data-columna="ProgramaT_1">
         <textarea
             name="Programa_T1R${i}"
             class="auto-expand input_tabla obligatorio"
@@ -36,7 +193,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosH1T_1">
         <input
             type="number"
             name="Usuarios1_T1R${i}"
@@ -53,8 +210,8 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
-        <input
+    <td data-columna="UsuariosM1T_1">
+            <input
             type="number"
             name="Usuarios2_T1R${i}"
             class="input_tabla"
@@ -70,8 +227,8 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
-        <input
+    <td data-columna="UsuariosH2T_1">
+            <input
             type="number"
             name="Usuarios3_T1R${i}"
             class="input_tabla"
@@ -87,8 +244,8 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
-        <input
+    <td data-columna="UsuariosM2T_1">
+            <input
             type="number"
             name="Usuarios4_T1R${i}"
             class="input_tabla"
@@ -104,7 +261,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosH3T_1">
         <input
             type="number"
             name="Usuarios5_T1R${i}"
@@ -121,7 +278,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosM3T_1">
         <input
             type="number"
             name="Usuarios6_T1R${i}"
@@ -138,7 +295,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosH4T_1">
         <input
             type="number"
             name="Usuarios7_T1R${i}"
@@ -155,7 +312,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosM4T_1">
         <input
             type="number"
             name="Usuarios8_T1R${i}"
@@ -172,7 +329,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosH5T_1">
         <input
             type="number"
             name="Usuarios9_T1R${i}"
@@ -189,7 +346,7 @@ fila.innerHTML = `
         >
     </td>
 
-    <td>
+    <td data-columna="UsuariosM5T_1">
         <input
             type="number"
             name="Usuarios10_T1R${i}"
@@ -207,20 +364,253 @@ fila.innerHTML = `
     </td>
 `;
 
+agregarColumna(fila, i, "T1", columnas.T1 ?? []);
+agregarMarcasColor(fila, true);
+
+tbody.appendChild(fila);
+ocultarColumnasOriginales("T1", columnasExtra);
+activarAutoExpand(fila);
+// agregarColumna(fila,i,columnasExtra);
+
+   
+}
 
 
-    tbody.appendChild(fila);
+
+//Le pasamos 3 argumentos a la funcion de agregar columnas:
+//  1.- el numero de fila.(esto para generar los id y name de cada campo)
+// 2.-numero de columnas a agregar extras.
+// 3.- los tipo de dato de los que se haran cada campo.(select,file,text,etc)
+
+/*
+function agregarColumna(nFila,nColE,tipodeDatos){
+  const tbody=document.getElementById("tablaBody");
+  let renglon=document.getElementById(`filaR${nFila}`);   
+  let celda;
+  for(let i=1;i<=nColE;i++){  
+             celda=null;
+             celda=document.createElement("td");    
+             celda.innerHTML =`<input
+                                      type="text"
+                                      name="extraC${i}R${nFila}"
+                                      class="input_tabla"
+                                      aria-label="extra Columna${i} Renglon ${nFila}"
+                              >` ;
+        renglon.appendChild(celda);
+  }
+ 
+  */
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+function agregarColumna(renglon,nFila,tabla,columnas, revision = true) {
+
     
-    activarAutoExpand(fila);
+
+    columnas.filter(columna => columna.activo !== false)
+            .forEach(columna => {
+
+                  const celda = document.createElement("td");
+//                const nombre = `extraC${columna.id}_T1R${nFila}`;
+                  celda.classList.add("columna-extra");
+         
+                  const nombre = `extraC${columna.id}_${tabla}R${nFila}`; 
+
+                 const campo = document.createElement(columna.tipo);
+                       celda.dataset.columna = `extraC${columna.id}`;
+                       campo.name = nombre;
+                       campo.className = "input_tabla";
+                       campo.setAttribute("aria-label", columna.encabezado);
+                       if (columna.tipo === "input") {
+
+                                   campo.type = "text";
+
+                       }
+
+                      if (columna.tipo === "textarea") {
+
+                                     campo.rows = 1;
+                                     campo.style.resize = "none";
+                                     campo.classList.add("auto-expand");
+
+                     }
+
+                    if (columna.tipo === "select") {
+
+                                    campo.add(new Option("-- Selecciona --", ""));
+
+                                   (columna.opciones ?? []).forEach(opcion => {
+
+                                    campo.add(new Option(opcion, opcion));
+
+                                   });
+
+                    }
+                     const  campoRO = document.createElement("input");
+
+                           
+                           campoRO.name = `${nombre}RO`;
+                           campoRO.id = `${nombre}RO`;
+                           
+                           campoRO.dataset.campo = nombre;
+                           if(revision){
+                                        campoRO.type = "checkbox";
+                                        campoRO.className = "check-verificacion";
+                           }else{
+                                   campoRO.type = "text";
+                                   campoRO.readOnly = true;
+                                   campoRO.className = "paso check-verificacion";
+                           };
+                           
+                           
+                           celda.appendChild(campo);
+                           celda.appendChild(campoRO);
+                           const celdaEliminar =
+                           renglon.querySelector(".borrar-fila")?.closest("td");
+
+                           renglon.insertBefore(celda, celdaEliminar ?? null);
+                           // renglon.appendChild(celda);
+
+          });
+}  
+
+
+
+
+/*
+function construirEncabezados(tabla,columnas = []) {
+
+    const encabezado = document.getElementById(`encabezados${tabla}`);
+
+    if(!encabezado) return;
+
+    encabezado.querySelectorAll(".columna-extra")
+        .forEach(celda => celda.remove());
+
+    columnas.filter(columna => columna.activo !== false)
+            .forEach(columna => {
+
+                         const th = document.createElement("th");
+
+                              th.textContent = columna.encabezado;
+                              th.classList.add("columna-extra");
+                              th.dataset.columna = `extraC${columna.id}`;
+                              const ultimaCelda =
+                                                 encabezado.querySelector("[data-acciones]");
+
+                                                encabezado.insertBefore(th, ultimaCelda ?? null);  
+
+//                              encabezado.appendChild(th);
+
+    });
+     activarFiltrosExcel(encabezado.closest("table"));
+}
+
+*/
+
+function construirEncabezados(tabla, columnas = []) {
+
+    const encabezado = document.getElementById(
+        `encabezados${tabla}`
+    );
+
+    if (!encabezado) return;
+
+    cerrarFieldsetsObservacion();
+
+    if (typeof cerrarInformacion === "function") {
+        cerrarInformacion();
+    }
+
+    encabezado.querySelectorAll(".columna-extra")
+        .forEach(celda => celda.remove());
+
+    // CONSTRUIR OBSERVACIONES
+
+    columnas.forEach(columna => {
+
+        construirObservacionExtra(tabla, columna, true);
+
+    });
+
+    // CONSTRUIR ENCABEZADOS
+
+    columnas.filter(columna => columna.activo !== false)
+        .forEach(columna => {
+
+            const th = document.createElement("th");
+
+            th.textContent = columna.encabezado;
+
+            th.classList.add("columna-extra");
+
+            th.dataset.columna = `extraC${columna.id}`;
+
+            agregarBotonesEncabezadoExtra(
+                th,
+                tabla,
+                columna
+            );
+
+            const ultimaCelda = encabezado.querySelector(
+                "[data-acciones]"
+            );
+
+            encabezado.insertBefore(
+                th,
+                ultimaCelda ?? null
+            );
+
+        });
+
+    activarFiltrosExcel(encabezado.closest("table"));
+
+}
+
+
+function construirTodosLosEncabezados() {
+
+    const tablas = [
+        "T1", "T1_1", "T2", "T3",
+        "TP", "TC", "T4", "T5"
+    ];
+
+    tablas.forEach(tabla => {
+
+        construirEncabezados(
+            tabla,
+            columnasExtra[tabla] ?? []
+        );
+
+    });
 }
 
 
 
 
 
+ 
 
 
-function agregarFila1_1(){
+
+
+
+/*
+function agregarFila1_1(columnas = columnasExtra){
 
 const tbody = document.getElementById("tablaBody1_1");
     const i = obtenerNumeroFila1_1();
@@ -420,8 +810,221 @@ const tbody = document.getElementById("tablaBody1_1");
         >
     </td>
 `;
+     agregarColumna(fila, i, "T1_1", columnas.T1_1 ?? []);
     tbody.appendChild(fila);
     activarAutoExpand(fila);
+}
+
+
+*/
+
+function agregarFila1_1(columnas = columnasExtra){
+
+const tbody = document.getElementById("tablaBody1_1");
+    const i = obtenerNumeroFila1_1();
+    const fila = document.createElement("tr");
+    
+    fila.innerHTML = `
+
+    <td data-columna="NFila_T1_1">
+        ${i}
+    </td>
+
+    <td data-columna="Programa_T1_1">
+        <textarea
+            name="Programa_T1_1R${i}"
+            class="auto-expand input_tabla obligatorio"
+            rows="1"
+            style="resize:none;"
+            aria-label="Programas académicos, servicios o actividades de la dependencia"
+        > </textarea>
+
+        <input
+            name="Programa_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Programa_T1_1R${i}RO"
+            data-campo="Programa_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosH1T1_1">
+        <input
+            type="number"
+            name="Usuarios1_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios1"
+        >
+
+        <input
+            name="Usuarios1_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios1_T1_1R${i}RO"
+            data-campo="Usuarios1_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosM1T1_1">
+        <input
+            type="number"
+            name="Usuarios2_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios2"
+        >
+
+        <input
+            name="Usuarios2_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios2_T1_1R${i}RO"
+            data-campo="Usuarios2_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosH2T1_1">
+        <input
+            type="number"
+            name="Usuarios3_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios3"
+        >
+
+        <input
+            name="Usuarios3_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios3_T1_1R${i}RO"
+            data-campo="Usuarios3_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosM2T1_1">
+        <input
+            type="number"
+            name="Usuarios4_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios4"
+        >
+
+        <input
+            name="Usuarios4_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios4_T1_1R${i}RO"
+            data-campo="Usuarios4_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosH3T1_1">
+        <input
+            type="number"
+            name="Usuarios5_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios5"
+        >
+
+        <input
+            name="Usuarios5_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios5_T1_1R${i}RO"
+            data-campo="Usuarios5_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosM3T1_1">
+        <input
+            type="number"
+            name="Usuarios6_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios6"
+        >
+
+        <input
+            name="Usuarios6_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios6_T1_1R${i}RO"
+            data-campo="Usuarios6_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosH4T1_1">
+        <input
+            type="number"
+            name="Usuarios7_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios7"
+        >
+
+        <input
+            name="Usuarios7_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios7_T1_1R${i}RO"
+            data-campo="Usuarios7_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosM4T1_1">
+        <input
+            type="number"
+            name="Usuarios8_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios8"
+        >
+
+        <input
+            name="Usuarios8_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios8_T1_1R${i}RO"
+            data-campo="Usuarios8_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosH5T1_1">
+        <input
+            type="number"
+            name="Usuarios9_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios9"
+        >
+
+        <input
+            name="Usuarios9_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios9_T1_1R${i}RO"
+            data-campo="Usuarios9_T1_1R${i}"
+        >
+    </td>
+
+    <td data-columna="UsuariosM5T1_1">
+        <input
+            type="number"
+            name="Usuarios10_T1_1R${i}"
+            class="input_tabla"
+            aria-label="Usuarios10"
+        >
+
+        <input
+            name="Usuarios10_T1_1R${i}RO"
+            type="checkbox"
+            class="check-verificacion"
+            id="Usuarios10_T1_1R${i}RO"
+            data-campo="Usuarios10_T1_1R${i}"
+        >
+    </td>
+`;
+     agregarColumna(fila, i, "T1_1", columnas.T1_1 ?? []);
+     agregarMarcasColor(fila, true);
+
+
+     tbody.appendChild(fila);
+     ocultarColumnasOriginales("T1_1", columnasExtra);
+     activarAutoExpand(fila);
 }
 
 
@@ -433,9 +1036,12 @@ const tbody = document.getElementById("tablaBody1_1");
 
 
 
-//*-----------------------Agregar fila tabla 3/Cambio de nombre visualmente*
 
-function agregarFila2() {
+
+
+//*-----------------------Agregar fila tabla 3/Cambio de nombre visualmente*
+/*
+function agregarFila2(columnas = columnasExtra) {
 
     const tbody = document.getElementById("tablaBody2");
     const i = obtenerNumeroFila2();
@@ -639,16 +1245,235 @@ function agregarFila2() {
             >
         </td>
     `;
-
+    agregarColumna(fila, i, "T2", columnas.T2 ?? []);
     tbody.appendChild(fila);
 
     activarAutoExpand(fila);
 }
+*/
+
+function agregarFila2(columnas = columnasExtra) {
+
+    const tbody = document.getElementById("tablaBody2");
+    const i = obtenerNumeroFila2();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+
+        <td data-columna="NFila_T2">
+            ${i}
+        </td>
+        
+        <td data-columna="LOC_EdT2R">
+            <input
+                name="LOC_Edificio_T2R${i}"
+                id="LOC_Edificio_T2R${i}"
+                class="tabla_select"
+                data-completar="LOCEdificioS_T2R${i}"
+                aria-label="LOC_Edificio"
+                >
+            <input
+                name="LOC_Edificio_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="LOC_Edificio_T2R${i}RO"
+                data-campo="LOC_Edificio_T2R${i}"
+            >    
+        </td>
+
+
+        <td data-columna="Edif_T2">
+            <select
+                id="Edificio_T2R${i}"
+                name="Edificio_T2R${i}"
+                class="tabla_select"
+                aria-label="Edificio">
+
+                <option value="">
+                    -- Selecciona un edificio--
+                </option>
+
+            </select>
+            <input
+                name="Edificio_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Edificio_T2R${i}RO"
+                data-campo="Edificio_T2R${i}"
+            >
+        </td>
+
+        <td data-columna="Nivel_T2">
+            <select
+                id  ="Nivel_T2R${i}"
+                name="Nivel_T2R${i}"
+                class="input_tabla"
+                data-completar="LOCNivelS_T2R${i}"
+                aria-label="Nivel"
+            >
+                <option value="">-- Selecciona un nivel --</option>
+                <option value="Nivel 1" data-Valor2="N1">Nivel 1</option>
+                <option value="Nivel 2" data-Valor2="N2">Nivel 2</option>
+                <option value="Nivel 3" data-Valor2="N3">Nivel 3</option>
+                <option value="Nivel 4" data-Valor2="N4">Nivel 4</option>
+                <option value="Nivel 5" data-Valor2="N5">Nivel 5</option>
+                <option value="Nivel 6" data-Valor2="N6">Nivel 6</option>
+                <option value="Nivel 7" data-Valor2="N7">Nivel 7</option>
+                <option value="Nivel 8" data-Valor2="N8">Nivel 8</option>
+                <option value="Nivel 9" data-Valor2="N9">Nivel 9</option>
+                <option value="Nivel 10" data-Valor2="N10" >Nivel 10</option>
+                <option value="Nivel 11" data-Valor2="N11" >Nivel 11</option>
+            </select>
+
+            <input
+                name="Nivel_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Nivel_T2R${i}RO"
+                data-campo="Nivel_Select_T2R${i}"
+            >
+        </td>
+        <td data-columna="LOCEspacio_T2">
+            <input
+                id="LOCEspacio_T2R${i}"
+                name="LOCEspacio_T2R${i}"
+                class="input_tabla"
+                data-completar="LOCEspacioS_T2R${i}"
+                aria-label="LOCEspacio"
+            >
+
+            <input
+                name="LOCEspacio_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="LOCEspacio_T2R${i}RO"
+                data-campo="LOCEspacio_T2R${i}"
+            >
+        </td>
+
+
+
+        <td data-columna="Espacio_T2">
+            <div class="espacioVisible">
+            <span class="claves" id="LOCEdificioS_T2R${i}"></span>
+            <span class="claves" >-</span>
+            <span class="claves" id="LOCNivelS_T2R${i}"></span>
+            <span class="claves" >-</span>
+            <span class="claves" id="LOCEspacioS_T2R${i}"></span>
+            <input
+                name="Espacio_Visible_T2R${i}"
+                id="Espacio_Visible_T2R${i}"
+                class="input_tabla "
+                data-edificio="LOCEdificioS_T2R${i}"
+                data-nivel="LOCNivelS_T2R${i}"
+                data-espacio="LOCEspacioS_T2R${i}"
+                data-espacio2="Espacio_T2R${i}"
+                aria-label="Espacio"
+            >
+            </div>
+            <input
+                id="Espacio_T2R${i}"
+                name="Espacio_T2R${i}"
+                class="input_tabla pruebaSelect"
+                aria-label="Espacio"
+            >
+
+            <input
+                name="Espacio_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Espacio_T2R${i}RO"
+                data-campo="Espacio_T2R${i}"
+            >
+        </td>
+
+        <td class="cantidadCol" data-columna="Largo_T2">
+            <input
+                type="number"
+                name="Largo_T2R${i}"
+                class="input_tabla"
+                aria-label="Largo"
+            >
+
+            <input
+                name="Largo_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Largo_T2R${i}RO"
+                data-campo="Largo_T2R${i}"
+            >
+        </td>
+
+        <td class="cantidadCol" data-columna="Ancho_T2">
+            <input
+                type="number"
+                name="Ancho_T2R${i}"
+                class="input_tabla"
+                aria-label="Ancho"
+            >
+
+            <input
+                name="Ancho_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Ancho_T2R${i}RO"
+                data-campo="Ancho_T2R${i}"
+            >
+        </td>
+
+        <td class="cantidadCol" data-columna="Alumnos_T2">
+            <input
+                type="number"
+                name="Alumnos_T2R${i}"
+                class="input_tabla"
+                aria-label="Numero de Alumnos"
+            >
+
+            <input
+                name="Alumnos_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Alumnos_T2R${i}RO"
+                data-campo="Alumnos_T2R${i}"
+            >
+        </td>
+
+        <td class="cantidadCol" data-columna="Horas_T2">
+            <input
+                type="number"
+                name="Horas_T2R${i}"
+                class="input_tabla"
+                aria-label="Horas de Servicio"
+            >
+
+            <input
+                name="Horas_T2R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Horas_T2R${i}RO"
+                data-campo="Horas_T2R${i}"
+            >
+        </td>
+    `;
+    agregarColumna(fila, i, "T2", columnas.T2 ?? []);
+    agregarMarcasColor(fila, true);
+
+    tbody.appendChild(fila);
+    ocultarColumnasOriginales("T2", columnasExtra);
+    activarAutoExpand(fila);
+}
+
+
+
+
+
+
 
 
 //*-----------------------Agregar fila tabla 3*
-
-function agregarFila3() {
+/*
+function agregarFila3(columnas = columnasExtra) {
 
     const tbody = document.getElementById("tablaBody3");
     const i = obtenerNumeroFila3();
@@ -695,13 +1520,81 @@ function agregarFila3() {
         </td>
 
     `;
-
+    agregarColumna(fila, i, "T3", columnas.T3 ?? []); 
     tbody.appendChild(fila);
 
     activarAutoExpand(fila);
 }
+*/
 
-function agregarFilaP(){
+function agregarFila3(columnas = columnasExtra) {
+
+    const tbody = document.getElementById("tablaBody3");
+    const i = obtenerNumeroFila3();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+
+        <td data-columna="NFila_T3">
+            ${i}
+        </td>
+
+        <td data-columna="Edificio_T3">
+            <input
+                name="Edificio_T3R${i}"
+                class="input_tabla"
+                aria-label="Edificio"
+            >
+
+            <input
+                name="Edificio_T3R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Edificio_T3R${i}RO"
+                data-campo="Edificio_T3R${i}"
+            >
+        </td>
+
+        <td data-columna="M2_T3">
+            <input
+                type="number"
+                name="MetrosCuadrados_T3R${i}"
+                class="input_tabla"
+                aria-label="MetrosCuadrados"
+            >
+
+            <input
+                name="MetrosCuadrados_T3R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="MetrosCuadrados_T3R${i}RO"
+                data-campo="MetrosCuadrados_T3R${i}"
+            >
+        </td>
+
+    `;
+    agregarColumna(fila, i, "T3", columnas.T3 ?? []); 
+    agregarMarcasColor(fila, true);
+
+    tbody.appendChild(fila);
+    ocultarColumnasOriginales("T3", columnasExtra);
+    activarAutoExpand(fila);
+}
+
+
+
+
+
+
+
+
+
+
+
+/*
+
+function agregarFilaP(columnas = columnasExtra){
   const tbodyP = document.getElementById("tablaBodyP");
     const i = obtenerNumeroFilaP();
 
@@ -739,27 +1632,72 @@ function agregarFilaP(){
                 readonly
             ></textarea>
         </td>`
-               
+        agregarColumna(fila, i, "TP", columnas.TP ?? []);               
+        tbodyP.appendChild(fila);
+
+}
+*/
+function agregarFilaP(columnas = columnasExtra){
+  const tbodyP = document.getElementById("tablaBodyP");
+    const i = obtenerNumeroFilaP();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+     <td class="paso" data-columna="nombrePlanos_TP">
+            <input
+                name="nombrePlanos_T3R${i}"
+                id="nombrePlanos_T3R${i}"
+
+                class="input_tabla "
+                aria-label="Nombre del Plano"
+                readonly
+            >
+
+        </td>
+    
+    <td data-columna="Planos_TP">
+            <span
+                   id="nombreArchivoPlanos_T3R${i}" 
+                   class="nombreArchivo"
+                   data-compa="urlPlanos_T3R${i}"
+                   data-compa3="nombrePlanos_T3R${i}"
+                    >
+                </span>
+
+            <textarea
+                id="urlPlanos_T3R${i}"
+                name="urlPlanos_T3R${i}"
+                class="auto-expand input_tabla paso"
+                rows="1"
+                style="resize:none;"
+                aria-label="Url de los planos recibidos"
+                readonly
+            ></textarea>
+        </td>`
+        agregarColumna(fila, i, "TP", columnas.TP ?? []);
+        agregarMarcasColor(fila, true);
+        
+        ocultarColumnasOriginales("TP", columnasExtra);
         tbodyP.appendChild(fila);
 
 }
 
 
-//*-----------------------Agregar fila tabla C*
 
-function agregarFilaC() {
+
+
+//-----------------------Agregar fila tabla C
+/*  function agregarFilaC(columnas = columnasExtra) {
 
     const tbody = document.getElementById("tablaCotizaciones");
     const i = obtenerNumeroFilaC();
 
     const fila = document.createElement("tr");
 
-    fila.innerHTML = `
-
-        <td>
-            ${i}
-        </td>
-
+    fila.innerHTML = ` <td> 
+                 ${i}
+        </td> 
         <td class="paso">
             <textarea
                 name="nombreCotizacion_TCR${i}"
@@ -813,7 +1751,7 @@ function agregarFilaC() {
             <textarea
                 name="nombreCotizacion2_TCR${i}"
                   id="nombreCotizacion2_TCR${i}"
-                class="auto-expand input_tabla class="paso""
+                class="auto-expand input_tabla class="paso" "
                 rows="1"
                 style="resize:none;"
                 aria-label="Nombre de la Cotizacion 2"
@@ -854,31 +1792,139 @@ function agregarFilaC() {
             >
         </td>
     `;
-
+    agregarColumna(fila, i, "TC", columnas.TC ?? []);
     tbody.appendChild(fila);
 
     activarAutoExpand(fila);
 }
+*/
+
+
+
+function agregarFilaC(columnas = columnasExtra) {
+
+    const tbody = document.getElementById("tablaCotizaciones");
+    const i = obtenerNumeroFilaC();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+
+        <td data-columna="NFilaTC">
+            ${i}
+        </td>
+
+        <td class="paso" data-columna="nombreCotizacion_TC">
+            <textarea
+                name="nombreCotizacion_TCR${i}"
+                id="nombreCotizacion_TCR${i}"
+                class="auto-expand input_tabla "
+                
+                rows="1"
+                style="resize:none;"
+                aria-label="Nombre de la Cotizacion"
+            > </textarea>
+        </td>
+
+        <td data-columna="Cotizacion1_TC">
+        
+        <span id="nombrearchivo_TC${i}$"
+              class="nombreArchivo"
+              data-compa="urlCotizacionAdquisicionG1_TCR${i}"
+              data-compa3="nombreCotizacion_TCR${i}"
+              ></span>
+        
+        <textarea
+                name="urlCotizacionAdquisicionG1_TCR${i}"
+                class="auto-expand input_tabla paso"
+                rows="1"
+                style="resize:none;"
+                aria-label="Url de las Cotizaciones"
+                readonly
+            > </textarea>
+        </td>
+
+        <td class="cantidadCol" data-columna="anioCotizacion1_TC">
+
+            <input
+                type="number"
+                name="anio_TCR${i}"
+                class="input_tabla"
+                aria-label="Año de la cotizacion"
+            >
+
+            <input
+                name="anio_TCR${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="anio_TCR${i}RO"
+                data-campo="anio_TCR${i}"
+            >
+
+        </td>
+
+        <td class="paso" data-columna="nombreCotizacion2_TC">
+            <textarea
+                name="nombreCotizacion2_TCR${i}"
+                  id="nombreCotizacion2_TCR${i}"
+                class="auto-expand input_tabla class="paso""
+                rows="1"
+                style="resize:none;"
+                aria-label="Nombre de la Cotizacion 2"
+            > </textarea>
+        </td>
+
+        <td data-columna="Cotizacion2_TC">
+            <span id="nombrearchivo2_TC${i}$"
+              class="nombreArchivo"
+              data-compa="urlCotizacionAdquisicionG2_TCR${i}"
+              data-compa3="nombreCotizacion2_TCR${i}"
+              ></span>
+
+            <textarea
+                name="urlCotizacionAdquisicionG2_TCR${i}"
+                class=" paso auto-expand input_tabla"
+                rows="1"
+                style="resize:none;"
+                aria-label="Url de las Cotizaciones"
+                readonly
+            > </textarea>
+        </td>
+
+        <td data-columna="anioCotizacion2_TC">
+            <input
+                type="number"
+                name="anioA2_TCR${i}"
+                class="input_tabla"
+                aria-label="Año de la cotizacion"
+            >
+
+            <input
+                name="anioA2_TCR${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="anioA2_TCR${i}RO"
+                data-campo="anioA2_TCR${i}"
+            >
+        </td>
+    `;
+    agregarColumna(fila, i, "TC", columnas.TC ?? []);
+    agregarMarcasColor(fila, true);
+
+    tbody.appendChild(fila);
+    ocultarColumnasOriginales("TC", columnasExtra);
+    activarAutoExpand(fila);
+}
+
+
 
 
 //*-----------------------Agregar fila tabla 4*
 
 
+/*
 
-/*            
-            <select
-                id="ProgramaAcademico_T4R${i}"
-                name="ProgramaAcademico_T4R${i}"
-                class="tabla_select"
-                aria-label="Programa academico">
-
-                <option value="">
-                    -- Selecciona un programa--
-                </option>
-
-            </select>
-*/
-function agregarFila4() {
+function agregarFila4(columnas = columnasExtra) {
 
     const tbody = document.getElementById("tablaBody4");
     const i = obtenerNumeroFila4();
@@ -1297,19 +2343,456 @@ function agregarFila4() {
         </td>
     `;
 
+     const filaTotal =
+     document.getElementById("filaTotalTabla4");
+     agregarColumna(fila, i, "T4", columnas.T4 ?? []); 
+     if (filaTotal) {
+                     tbody.insertBefore(fila, filaTotal);
+      } else {
+                     tbody.appendChild(fila);
+      }
+                     activarAutoExpand(fila);
+}
+*/
+
+
+
+function agregarFila4(columnas = columnasExtra) {
+
+    const tbody = document.getElementById("tablaBody4");
+    const i = obtenerNumeroFila4();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+
+        <td data-columna="NFilaT4">
+            ${i}
+        </td>
+
+        <td data-columna="ProgramaAcademico_T4">
+
+        <button
+        type="button"
+        class="programa-multiple-btn"
+        data-menu="menuPrograma_T4R${i}"
+    >--Seleccionar programas--
+    </button>
+
+    <div
+        id="menuPrograma_T4R${i}"
+        class="programa-menu"
+        data-input="ProgramaAcademico_T4R${i}"
+        data-seleccion="ProgramaAcademicoSeleccionados_T4R${i}"
+          
+        >
+
+
+       
+    </div>
+            <textarea
+                      id="ProgramaAcademico_T4R${i}"
+                      name="ProgramaAcademico_T4R${i}"
+                      class="input_tabla programasAcademicosM auto-expand "
+                      rows="3"
+                      readonly
+            ></textarea>
+
+            
+            <input
+                  type="hidden"
+                  id="ProgramaAcademicoSeleccionados_T4R${i}"
+                  name="ProgramaAcademicoSeleccionados_T4R${i}"
+            >
+
+
+
+            <input
+                name="ProgramaAcademico_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="ProgramaAcademico_T4R${i}RO"
+                data-campo="menuPrograma_T4R${i}"
+            >
+        </td>
+
+
+
+
+        <td data-columna="Espacio_T4">
+            <div class="espacio-eleccion-t4">
+            <input
+                 type="text"
+                 id="ClaveEspacio_Visible_T4R${i}"
+                 class="input_tabla clave-espacio-t4"
+                 placeholder="Clave"
+                 aria-label="Clave del espacio"
+                 readonly
+            >            
+            <select
+                id="Espacio_T4R${i}"
+                name="Espacio_T4R${i}"
+                class="tabla_select"
+                aria-label="Espacio">
+
+                <option value="">
+                    -- Selecciona un espacio--
+                </option>
+
+            </select>
+            
+            </div>
+
+            <input
+                name="Espacio_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Espacio_T4R${i}RO"
+                data-campo="Espacio_T4R${i}"
+            >
+        </td>
+
+
+
+
+
+
+        <td data-columna="Clave_T4">
+            <textarea
+                name="Clave_T4R${i}"
+                class="auto-expand input_tabla"
+                rows="1"
+                style="resize:none;"
+                aria-label="clave"
+            ></textarea>
+
+            <input
+                name="Clave_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Clave_T4R${i}RO"
+                data-campo="Clave_T4R${i}"
+            >
+        </td>
+
+
+
+
+
+
+        <td data-columna="nombreDelEquipo_T4">
+            <textarea
+                id="nombredelEquipo_T4R${i}"
+                name="nombredelEquipo_T4R${i}"
+                class="auto-expand input_tabla obligatorio"
+                rows="1"
+                style="resize:none;"
+                aria-label="Nombre del Equipo"
+            ></textarea>
+
+            <input
+                name="nombredelEquipo_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="nombredelEquipo_T4R${i}RO"
+                data-campo="nombredelEquipo_T4R${i}"
+            >
+        </td>
+
+
+
+
+
+
+
+        <td class="cantidadCol" data-columna="cantidad_T4">
+
+            <input
+                type="number"
+                id="cantidad_T4R${i}"
+                name="cantidad_T4R${i}"
+                class="input_tabla"
+                aria-label="Cantidad"
+            >
+
+            <input
+                name="cantidad_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="cantidad_T4R${i}RO"
+                data-campo="cantidad_T4R${i}"
+            >
+
+        </td>
+
+
+
+
+
+
+        <td data-columna="especificaciones_T4">
+            <textarea
+                name="especificaciones_T4R${i}"
+                class="auto-expand input_tabla expandible"
+                rows="1"
+                style="resize:none;"
+                aria-label="Especificaciones"
+            ></textarea>
+
+            <input
+                name="especificaciones_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="especificaciones_T4R${i}RO"
+                data-campo="especificaciones_T4R${i}"
+            >
+        </td>
+
+
+
+
+
+
+
+        <td data-columna="justificacion_T4">
+            <textarea
+                id="justificacion_T4R${i}"
+                name="justificacion_T4R${i}"
+                class="auto-expand input_tabla expandible"
+                rows="1"
+                style="resize:none;"
+                aria-label="Justificación"
+            ></textarea>
+
+            <input
+                name="justificacion_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="justificacion_T4R${i}RO"
+                data-campo="justificacion_T4R${i}"
+            >
+        </td>
+
+
+
+
+
+
+
+
+        <td data-columna="precio_T4">
+            <div class="precio-wrapper">
+
+                <span class="peso">$</span>
+
+                <input
+                    type="text"
+                    name="precio_T4R${i}"
+                    class="input_tabla precio unitario"
+                    data-cant="cantidad_T4R${i}"
+                    data-precio="precioTotal_T4R${i}"
+                    oninput="formatearMiles(this)"
+                    inputmode="decimal"
+                    aria-label="Precio"
+                >
+
+            </div>
+
+            <input
+                name="precio_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="precio_T4R${i}RO"
+                data-campo="precio_T4R${i}"
+            >
+        </td>
+        
+        
+
+
+
+
+        <td data-columna="precioTotal_T4">
+            <div class="precio-wrapper">
+
+                <span class="peso">$</span>
+
+                <input
+                    type="text"
+                    readonly
+                    id="precioTotal_T4R${i}"
+                    name="precioTotal_T4R${i}"
+                    class="input_tabla precio"
+                    oninput="formatearMiles(this)"
+                    inputmode="decimal"
+                    aria-label="Precio Total mas IVA"
+                >
+
+            </div>
+            
+        </td>
+        
+
+
+
+
+
+
+
+        <td data-columna="nombreCotizacion_T4">
+             <select
+                id="nombreCotizacion_T4R${i}"
+                name="nombreCotizacion_T4R${i}"
+                class="tabla_select"
+                aria-label="Nombre del archivo donde esta la Cotizacion del Equipo">
+
+                <option value="">
+                    -- Selecciona una cotización--
+                </option>
+
+            </select> 
+            
+
+            <input
+                name="nombreCotizacion_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="nombreCotizacion_T4R${i}RO"
+                data-campo="nombreCotizacion_T4R${i}"
+            >
+        </td>
+
+        <td class="paso" data-columna="Cotizacion1_T4">
+            <textarea
+                name="urlCotizacionAdquisicion_T4R${i}"
+                class="auto-expand input_tabla"
+                rows="1"
+                style="resize:none;"
+                aria-label="Url de las Cotizaciones"
+            ></textarea>
+            
+            
+
+            <input
+                name="urlCotizacionAdquisicion_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="urlCotizacionAdquisicion_T4R${i}RO"
+                data-campo="urlCotizacionAdquisicion_T4R${i}"
+            >
+        </td>
+
+        <td data-columna="precio2_T4">
+            <div class="precio-wrapper">
+
+                <span class="peso">$</span>
+
+                <input
+                    type="text"
+                    name="precio2_T4R${i}"
+                    class="input_tabla precio unitario"
+                    data-cant="cantidad_T4R${i}"
+                    data-precio="precioTotal2_T4R${i}"
+                    oninput="formatearMiles(this)"
+                    inputmode="decimal"
+                    aria-label="Precio 2"
+                >
+
+            </div>
+
+            <input
+                name="precio2_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="precio2_T4R${i}RO"
+                data-campo="precio2_T4R${i}"
+            >
+        </td>
+
+        
+
+        <td data-columna="precioTotal2_T4">
+            <div class="precio-wrapper">
+
+                <span class="peso">$</span>
+
+                <input
+                    type="text"
+                    readonly
+                    id="precioTotal2_T4R${i}"
+                    name="precioTotal2_T4R${i}"
+                    class="input_tabla precio"
+                    oninput="formatearMiles(this)"
+                    inputmode="decimal"
+                    aria-label="Precio Total mas IVA"
+                >
+
+            </div>
+
+        </td>
+
+
+
+
+
+        <td data-columna="nombreCotizacion2_T4">
+            <select
+                id="nombreCotizacion2_T4R${i}"
+                name="nombreCotizacion2_T4R${i}"
+                class="tabla_select"
+                aria-label="Nombre del archivo donde esta la Cotizacion2 del Equipo">
+
+                <option value="">
+                    -- Selecciona una cotización--
+                </option>
+
+            </select>
+
+            <input
+                name="nombreCotizacion2_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="nombreCotizacion2_T4R${i}RO"
+                data-campo="nombreCotizacion2_T4R${i}"
+            >
+        </td>
+
+        <td class="paso" data-columna="Cotizacion2_T4">
+            <textarea
+                name="urlCotizacionAdquisicion2_T4R${i}"
+                class="auto-expand input_tabla"
+                rows="1"
+                style="resize:none;"
+                aria-label="Url de las Cotizaciones"
+            ></textarea>
+
+            <input
+                name="urlCotizacionAdquisicion2_T4R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="urlCotizacionAdquisicion2_T4R${i}RO"
+                data-campo="urlCotizacionAdquisicion2_T4R${i}"
+            >
+        </td>
+    `;
+
 const filaTotal =
   document.getElementById("filaTotalTabla4");
-
-if (filaTotal) {
+     agregarColumna(fila, i, "T4", columnas.T4 ?? []);
+     
+     if (filaTotal) {
   tbody.insertBefore(fila, filaTotal);
 } else {
   tbody.appendChild(fila);
 }
+    ocultarColumnasOriginales("T4", columnasExtra);
     activarAutoExpand(fila);
 }
 
 
-function agregarFila5() {
+
+/*
+function agregarFila5(columnas = columnasExtra) {
 
     const tbody = document.getElementById("tablaBody5");
     const i = obtenerNumeroFila5();
@@ -1327,7 +2810,7 @@ function agregarFila5() {
         
 
 
-<td>
+       <td>
             <textarea
                 name="ProgramaAcademico_T5R${i}"
                 class="auto-expand input_tabla obligatorio programasAcademicosM"
@@ -1450,14 +2933,246 @@ function agregarFila5() {
 
         </td>
     `;
+    agregarColumna(fila, i, "T5", columnas.T5 ?? []);
+    agregarMarcasColor(fila, true);
 
+    
     tbody.appendChild(fila);
 
+    activarAutoExpand(fila);
+}
+*/
+
+
+
+
+function agregarFila5(columnas = columnasExtra) {
+
+    const tbody = document.getElementById("tablaBody5");
+    const i = obtenerNumeroFila5();
+
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+
+        <td data-columna="NFilaT5">
+            ${i}
+        </td>
+
+
+
+        
+
+
+<td data-columna="ProgramaAcademico_T5">
+            <textarea
+                name="ProgramaAcademico_T5R${i}"
+                class="auto-expand input_tabla obligatorio programasAcademicosM"
+                rows="1"
+                style="resize:none;"
+                aria-label="Programa Académico"
+                readonly
+                data-relleno="ProgramaAcademico_T4R${i}"
+                >
+            </textarea>
+
+            </td>
+
+
+
+
+        <td data-columna="Espacio_T5">
+            <textarea
+                name="Espacio_T5R${i}"
+                class="auto-expand input_tabla obligatorio"
+                rows="1"
+                style="resize:none;"
+                aria-label="Espacio"
+                data-relleno="Espacio_T4R${i}"
+                readonly
+                >
+            </textarea>
+
+        </td>
+
+        <td data-columna="nombreDelEquipo_T5">
+            <textarea
+                name="nombredelEquipo_T5R${i}"
+                class="auto-expand input_tabla obligatorio"
+                rows="1"
+                style="resize:none;"
+                aria-label="Nombre del Equipo"
+                data-relleno="nombredelEquipo_T4R${i}"
+                readonly
+                >
+            </textarea>
+        </td>
+
+
+        <td data-columna="especificaciones_T5">
+            
+            <textarea
+                id="Especificaciones_T5R${i}"
+                name="Especificaciones_T5R${i}"
+                class="auto-expand input_tabla expandible"
+                rows="1"
+                style="resize:none;"
+                aria-label="Especificaciones">
+            </textarea>
+
+            <input
+                name="Especificaciones_T5R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="Especificaciones_T5R${i}RO"
+                data-campo="Especificaciones_T5R${i}"
+            >
+        </td>
+
+        <td class="cantidadCol" data-columna="MalEstado_T5">
+
+            <input
+                type="number"
+                name="cantidadMal_estado_T5R${i}"
+                class="input_tabla"
+                aria-label="Cantidad en mal estado"
+            >
+
+            <input
+                name="cantidadMal_estado_T5R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="cantidadMal_estado_T5R${i}RO"
+                data-campo="cantidadMal_estado_T5R${i}"
+            >
+
+        </td>
+
+        
+
+        <td class="cantidadCol" data-columna="EstadoReg_T5">
+
+            <input
+                type="number"
+                name="cantidadRegular_estado_T5R${i}"
+                class="input_tabla"
+                aria-label="Cantidad en estado Regular"
+            >
+
+            <input
+                name="cantidadRegular_estado_T5R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="cantidadRegular_estado_T5R${i}RO"
+                data-campo="cantidadRegular_estado_T5R${i}"
+            >
+
+        </td>
+        <td class="cantidadCol" data-columna="BuenEstado_T5">
+
+            <input
+                type="number"
+                name="cantidadBuen_estado_T5R${i}"
+                class="input_tabla"
+                aria-label="Cantidad en buen estado"
+            >
+
+            <input
+                name="cantidadBuen_estado_T5R${i}RO"
+                type="checkbox"
+                class="check-verificacion"
+                id="cantidadBuen_estado_T5R${i}RO"
+                data-campo="cantidadBuen_estado_T5R${i}"
+            >
+
+        </td>
+    `;
+    agregarColumna(fila, i, "T5", columnas.T5 ?? []);
+    agregarMarcasColor(fila, true);
+
+    tbody.appendChild(fila);
+    ocultarColumnasOriginales("T5", columnasExtra);
     activarAutoExpand(fila);
 }
 
 
 
+
+
+function ocultarColumnasOriginales(tabla, configuracion) {
+
+    const ocultas =
+        configuracion.columnasOriginalesOcultas?.[tabla] ?? [];
+
+    const encabezado =
+        document.getElementById(`encabezados${tabla}`);
+
+    if (!encabezado) return;
+
+    const tablaHTML = encabezado.closest("table");
+
+    tablaHTML.querySelectorAll("[data-columna]")
+        .forEach(celda => {
+
+            const identificador = celda.dataset.columna;
+
+            celda.style.display =
+                ocultas.includes(identificador)
+                    ? "none"
+                    : "";
+
+        });
+
+}
+
+
+function cambiarEstadoColumna(
+    configuracion,
+    tabla,
+    identificador,
+    original,
+    activo
+) {
+
+    if (original) {
+
+        configuracion.columnasOriginalesOcultas ??= {};
+
+        configuracion.columnasOriginalesOcultas[tabla] ??= [];
+
+        const ocultas =
+            configuracion.columnasOriginalesOcultas[tabla];
+
+        if (activo) {
+
+            configuracion.columnasOriginalesOcultas[tabla] =
+                ocultas.filter(id => id !== identificador);
+
+        } else {
+
+            if (!ocultas.includes(identificador)) {
+
+                ocultas.push(identificador);
+
+            }
+
+        }
+
+    } else {
+
+        const columna = configuracion[tabla]?.find(
+            c => String(c.id) === String(identificador)
+        );
+
+        if (columna) {
+
+            columna.activo = activo;
+
+        }
+
+    }
+
+}
 
 
 
@@ -1648,9 +3363,10 @@ function actualizarOpcionesProgramas() {
     // Obtener todos los programas escritos actualmente en Tabla 1
     const programas = [];
 
-    tbody.querySelectorAll(
-    '[name^="Programa_T1R"]'
-                             ).forEach(input => {
+    document.querySelectorAll(
+     '#tablaBody textarea[name^="Programa_T1R"], ' +
+    '#tablaBody1_1 textarea[name^="Programa_T1_1R"]'
+                               ).forEach(input => {
 
      if (input.classList.contains("check-verificacion")) return;
     //tbody.querySelectorAll('[name^="Programa_T1R"]').forEach(input => {
@@ -1768,7 +3484,11 @@ tbody.addEventListener("change", e => {
     actualizarOpcionesProgramas();
 });
 
+tbody1.addEventListener("change", e => {
+    if (!e.target.matches('textarea[name^="Programa_T1_1R"]')) return;
 
+    actualizarOpcionesProgramas();
+});
 
 
 /*
@@ -2133,121 +3853,9 @@ function actualizarOpcionesCotizacion1() {
 }
 
 
-/*
-
-function actualizarOpcionesCotizacion1() {
-
-    const nombresCot = [];
-
-    // Leer los nombres que YA fueron cargados en Tabla Cotizaciones
-    tbodyC.querySelectorAll(
-        '[name^="nombreCotizacion_TCR"]'
-    ).forEach(campoNombre => {
-
-        const valor = campoNombre.value.trim();
-
-        if (!valor) return;
-
-        nombresCot.push(valor);
-    });
 
 
-    // ---------------- COTIZACIÓN 1 ----------------
 
-    tbody4.querySelectorAll(
-        'select[name^="nombreCotizacion_T4R"]'
-    ).forEach(select => {
-
-        // restaurarTabla(data) YA puso aquí
-        // la cotización que tenía seleccionada
-        const valorActual = select.value;
-
-        select.innerHTML =
-            '<option value="">Seleccione...</option>';
-
-        nombresCot.forEach(nombre => {
-
-            const option =
-                document.createElement("option");
-
-            option.value = nombre;
-            option.textContent = nombre;
-
-            select.appendChild(option);
-        });
-
-
-        // Si el nombre sigue existiendo entre las cotizaciones,
-        // vuelve a dejarlo seleccionado.
-        if (nombresCot.includes(valorActual)) {
-            select.value = valorActual;
-        } else {
-            select.value = "";
-        }
-
-    });
-}
-
-*/
-
-
-/*
-
-function actualizarOpcionesCotizacion2() {
-
-    const nombresCot = [];
-
-    // Leer los nombres que YA fueron cargados en Tabla Cotizaciones
-    tbodyC.querySelectorAll(
-        '[name^="nombreCotizacion2_TCR"]'
-    ).forEach(campoNombre => {
-
-        const valor = campoNombre.value.trim();
-
-        if (!valor) return;
-
-        nombresCot.push(valor);
-    });
-
-
-    // ---------------- COTIZACIÓN 1 ----------------
-
-    tbody4.querySelectorAll(
-        'select[name^="nombreCotizacion2_T4R"]'
-    ).forEach(select => {
-
-        // restaurarTabla(data) YA puso aquí
-        // la cotización que tenía seleccionada
-        const valorActual = select.value;
-
-        select.innerHTML =
-            '<option value="">Seleccione...</option>';
-
-        nombresCot.forEach(nombre => {
-
-            const option =
-                document.createElement("option");
-
-            option.value = nombre;
-            option.textContent = nombre;
-
-            select.appendChild(option);
-        });
-
-
-        // Si el nombre sigue existiendo entre las cotizaciones,
-        // vuelve a dejarlo seleccionado.
-        if (nombresCot.includes(valorActual)) {
-            select.value = valorActual;
-        } else {
-            select.value = "";
-        }
-
-    });
-}
-
-
-*/
 function actualizarOpcionesCotizacion2() {
 
     const cotizaciones = [];
@@ -2325,42 +3933,7 @@ tbodyC.addEventListener("change", e => {
     actualizarOpcionesCotizacion2();
 });
 
-/*
-function restaurarSeleccionCotizaciones(data) {
 
-    // ---------------- COTIZACIÓN 1 ----------------
-
-    tbody4.querySelectorAll(
-        'select[name^="nombreCotizacion_T4R"]'
-    ).forEach(select => {
-
-        const valorGuardado = data[select.name];
-
-        if (valorGuardado === undefined || valorGuardado === null) {
-            return;
-        }
-
-        select.value = valorGuardado;
-    });
-
-
-    // ---------------- COTIZACIÓN 2 ----------------
-
-    tbody4.querySelectorAll(
-        'select[name^="nombreCotizacion2_T4R"]'
-    ).forEach(select => {
-
-        const valorGuardado = data[select.name];
-
-        if (valorGuardado === undefined || valorGuardado === null) {
-            return;
-        }
-
-        select.value = valorGuardado;
-    });
-}
-
-*/
 function actualizarSelects(data){
     document.querySelectorAll(
     '#tablaBody4 select[name^="ProgramaAcademico_T4R"],'+
@@ -2379,77 +3952,7 @@ function actualizarSelects(data){
 
 
 
-/*
-document.addEventListener("click", function(e) {
 
-    const boton =
-        e.target.closest(".programa-multiple-btn");
-
-    if (boton) {
-
-        e.stopPropagation();
-
-        const menu =
-            document.getElementById(
-                boton.dataset.menu
-            );
-
-        if (!menu) return;
-
-
-        // Sacarlo físicamente de la tabla
-        if (menu.parentElement !== document.body) {
-            document.body.appendChild(menu);
-        }
-
-
-        const rect =
-            boton.getBoundingClientRect();
-
-
-        menu.style.left =
-            rect.left + "px";
-
-        menu.style.top =
-            (rect.bottom + 4) + "px";
-
-
-        const estabaAbierto =
-            menu.style.display === "block";
-
-
-        document
-            .querySelectorAll(".programa-menu")
-            .forEach(m => {
-                m.style.display = "none";
-            });
-
-
-        menu.style.display =
-            estabaAbierto
-                ? "none"
-                : "block";
-
-        return;
-    }
-
-
-    // Si hacemos clic dentro del menú,
-    // no cerrarlo
-    if (e.target.closest(".programa-menu")) {
-        return;
-    }
-
-
-    // Clic fuera = cerrar
-    document
-        .querySelectorAll(".programa-menu")
-        .forEach(menu => {
-            menu.style.display = "none";
-        });
-
-});
-*/
 
 function cerrarMenusProgramas() {
 
@@ -3057,13 +4560,7 @@ document.getElementById("tablaBody4").addEventListener("change", e => {
 
 
 
-//------------------------Evaluacion para borrar------------------------------------
-function generarDependencia() {
-  const valor = dependenciaInput.value.trim();
-  const celdasDep = document.querySelectorAll("[id^='dependenciaR']");
-  celdasDep.forEach(celda => celda.textContent = valor);
-}
-//----------------------------------------------------------------------------
+//------------------------Evaluacion para borrar---------------------------------------------------------------------------------------------------------------
 
 // Ajuste automatico de celdas con mucho texto
 
@@ -3083,7 +4580,7 @@ textareas.forEach(textarea => {
 
 
 
-const mapaFolios = new Map([
+let mapaFoliosSO = new Map([
 [
     "DAJ-BG-001",
     {
@@ -4653,8 +6150,8 @@ const mapaFolios = new Map([
 ["ESIME-Azcapotzalco-FV-304",{"dependencia":"Escuela Superior de Ingeniería Mecánica y Eléctrica (ESIME), Unidad Azcapotzalco","tipoDeBien":"Flota Vehicular"}],
 ["ESIA-Tecamachalco-FV-305",{"dependencia":"Escuela Superior de Ingeniería y Arquitectura (ESIA), Unidad Tecamachalco","tipoDeBien":"Flota Vehicular"}],
 ["ESIT-FV-306",{"dependencia":"Escuela Superior de Ingeniería Textil (ESIT)","tipoDeBien":"Flota Vehicular"}],
-["ESIQIE-BG-307",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Equipamento General (Capitulo 5000)"}],
-["ESIQIE-BT-308",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Bienes Tics"}],
+// ["ESIQIE-BG-307",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Equipamento General (Capitulo 5000)"}],
+// ["ESIQIE-BT-308",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Bienes Tics"}],
 ["ESIQIE-FV-309",{"dependencia":"Escuela Superior de Ingeniería Química E Industrias Extractivas (ESIQIE)","tipoDeBien":"Flota Vehicular"}],
 ["ESFM-FV-310",{"dependencia":"Escuela Superior de Física y Matemáticas (ESFM)","tipoDeBien":"Flota Vehicular"}],
 ["ESCOM-FV-311",{"dependencia":"Escuela Superior de Cómputo (ESCOM)","tipoDeBien":"Flota Vehicular"}],
@@ -4784,7 +6281,22 @@ const mapaFolios = new Map([
 ["DBP-FV-435",{"dependencia":"Dirección de Bibliotecas y Publicaciones","tipoDeBien":"Flota Vehicular"}],
 ["UPGPG-FV-436",{"dependencia":"Unidad Politécnica de Gestión con Perspectiva de Género (UPGPG)","tipoDeBien":"Flota Vehicular"}],
 ["DDP-FV-437",{"dependencia":"Defensoría de los Derechos Politécnicos","tipoDeBien":"Flota Vehicular"}],
+["CIECAS-BT-438",{"dependencia":"Centro de Investigaciones Económicas, Administrativas y Sociales (CIECAS)","tipoDeBien":"Bienes Tics"}],
+["CIECAS-BG-439",{"dependencia":"Centro de Investigaciones Económicas, Administrativas y Sociales (CIECAS)","tipoDeBien":"Equipamento General (Capitulo 5000)"}]
+
 ]);
+
+
+const mapaFolios = new Map(
+  [...mapaFoliosSO].sort(([, a], [, b]) =>
+    a.dependencia.localeCompare(b.dependencia, "es", {
+      sensitivity: "base",
+      numeric: true
+    })
+  )
+);
+
+
 
 
 
@@ -5510,6 +7022,43 @@ document.querySelector(".Tabla4").addEventListener("change",function (event){
                });
 
 
+function actualizarSelectorColumnas() {
+
+    const tabla = document
+        .getElementById("tablaGestionColumnas").value;
+
+    const selector = document
+        .getElementById("columnaGestion");
+
+    selector.innerHTML = "";
+
+    selector.add(new Option(
+        "-- Selecciona una columna --", ""
+    ));
+
+    (columnasExtra[tabla] ?? []).forEach(columna => {
+
+        const estado = columna.activo !== false
+            ? "Activa"
+            : "Inactiva";
+
+        selector.add(new Option(
+            `${columna.encabezado} (${estado})`,
+            columna.id
+        ));
+
+    });
+
+}
+
+
+document.getElementById("tablaGestionColumnas")
+    .addEventListener("change", actualizarSelectorColumnas);
+
+
+
+
+
 
 
 
@@ -5524,7 +7073,7 @@ document.querySelector(".Tabla4").addEventListener("change",function (event){
 
 
 // V7 
-// const direccionEnlace="https://script.google.com/macros/s/AKfycbyrrLXQMsrqpSoPDWpkb4FCWwzxHjsVFTRmGEgajnz53ZTFpJOXEvK6PqGyDOrcJpE4/exec"
+//const direccionEnlace="https://script.google.com/macros/s/AKfycbyrrLXQMsrqpSoPDWpkb4FCWwzxHjsVFTRmGEgajnz53ZTFpJOXEvK6PqGyDOrcJpE4/exec"
 
 
 //V8 
@@ -5540,133 +7089,638 @@ let ExistenciaDeCotizaciones_T4=false;
 let folioCargado = false;
 let objetoFDNCargado = null;
 
+
+
 let ExistenciaDeCotizacionesA2=false;
 let ExistenciaDeCotizacionesA2_T4=false;
+
+
+
+async function obtenerColumnasExtra() {
+
+    const res = await fetch(direccionEnlace, {
+
+        method: "POST",
+
+        body: JSON.stringify({
+            action: "obtenerColumnasExtra"
+        })
+
+    });
+
+    const json = await res.json();
+
+    if (!res.ok || !json.success) {
+
+        throw new Error("Error al recuperar las columnas");
+
+    }
+
+columnasExtra = json.columnas ?? { T1: [] };
+configuracionLista = true;
+    actualizarSelectorColumnas();
+
+    construirTodosLosEncabezados();
+
+}
+
+async function gestionarEstadoColumna(activo) {
+
+    if (folioCargado ||
+        !configuracionLista ||
+        guardandoConfiguracion) return;
+
+    const tabla = document
+        .getElementById("tablaGestionColumnas").value;
+
+    const id = document
+        .getElementById("columnaGestion").value;
+
+    if (!id) {
+
+        alert("Selecciona una columna");
+        return;
+
+    }
+
+    const nuevaBase = structuredClone(columnasExtra);
+
+    cambiarEstadoColumna(
+        nuevaBase,
+        tabla,
+        id,
+        false,
+        activo
+    );
+
+    guardandoConfiguracion = true;
+    bloquearConfiguracionColumnas(true);
+
+    try {
+
+        const res = await fetch(direccionEnlace, {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                action: "guardarColumnasExtra",
+                columnas: nuevaBase
+
+            })
+
+        });
+
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+
+            throw new Error("Error al guardar");
+
+        }
+
+        columnasExtra = nuevaBase;
+
+        construirEncabezados(
+            tabla,
+            columnasExtra[tabla]
+        );
+
+        const encabezado = document
+            .getElementById(`encabezados${tabla}`);
+
+        encabezado?.closest("table")
+            .querySelectorAll(`[data-columna="extraC${id}"]`)
+            .forEach(celda => {
+
+                celda.classList.toggle(
+                    "columna-inactiva",
+                    !activo
+                );
+
+            });
+
+        actualizarSelectorColumnas();
+
+        alert(activo
+            ? "Columna recuperada"
+            : "Columna eliminada");
+
+    } catch (e) {
+
+        alert("No se pudo modificar la columna");
+
+    } finally {
+
+        guardandoConfiguracion = false;
+        bloquearConfiguracionColumnas(folioCargado);
+
+    }
+
+}
+
+
+
+document.getElementById("eliminarColumna")
+    .addEventListener("click", () => {
+        gestionarEstadoColumna(false);
+    });
+
+document.getElementById("recuperarColumna")
+    .addEventListener("click", () => {
+        gestionarEstadoColumna(true);
+    });
+
+
+
+/*
+
+document.getElementById("agregarColumnaT1")
+    .addEventListener("click", async function () {
+
+        if (folioCargado) return;
+
+        const encabezado = document
+            .getElementById("EncabezadoT1")
+            .value.trim();
+
+        const tipo = document
+            .getElementById("tipoDeCampoT1")
+            .value;
+
+        if (!encabezado || !tipo) {
+
+            alert("Completa los campos de la nueva columna");
+
+            return;
+
+        }
+
+        const nuevaBase = JSON.parse(
+            JSON.stringify(columnasExtra)
+        );
+
+        nuevaBase.T1 ??= [];
+
+        const id = Math.max(
+            0,
+            ...nuevaBase.T1.map(columna => columna.id)
+        ) + 1;
+
+        const nuevaColumna = {
+
+            id: id,
+            encabezado: encabezado,
+            tipo: tipo,
+            opciones: []
+
+        };
+
+        nuevaBase.T1.push(nuevaColumna);
+
+        this.disabled = true;
+
+        const botonCargar = document.getElementById("cargarFolio");
+        botonCargar.disabled = true;
+
+        try {
+
+            const res = await fetch(direccionEnlace, {
+
+                method: "POST",
+
+                body: JSON.stringify({
+
+                    action: "guardarColumnasExtra",
+
+                    columnas: nuevaBase
+
+                })
+
+            });
+
+            const json = await res.json();
+
+            if (!res.ok || !json.success) {
+
+                throw new Error("Error al guardar");
+
+            }
+
+            columnasExtra = nuevaBase;
+
+            construirEncabezados("T1",columnasExtra.T1);
+
+            document.getElementById("EncabezadoT1").value = "";
+
+            document.getElementById("tipoDeCampoT1").value = "";
+
+            alert("Columna registrada correctamente");
+
+        } catch (e) {
+
+            alert("No se pudo registrar la columna");
+
+        } finally {
+
+            this.disabled = folioCargado;
+            botonCargar.disabled = false;
+
+        }
+
+    });
+
+
+*/
+async function registrarColumna(tabla) {
+
+    if (folioCargado) return;
+
+    const campoEncabezado =
+        document.getElementById(`Encabezado${tabla}`);
+
+    const campoTipo =
+        document.getElementById(`tipoDeCampo${tabla}`);
+
+    const encabezado = campoEncabezado.value.trim();
+    const tipo = campoTipo.value;
+
+    if (!encabezado || !tipo) {
+
+        alert("Completa los campos de la nueva columna");
+        return;
+
+    }
+
+    const nuevaBase = structuredClone(columnasExtra);
+
+    nuevaBase[tabla] ??= [];
+
+    const id = Math.max(
+        0,
+        ...nuevaBase[tabla].map(columna => columna.id)
+    ) + 1;
+const campoOpciones = document.getElementById(
+    `Opciones${tabla}`
+);
+
+const campoInformacion = document.getElementById(
+    `Informacion${tabla}`
+);
+
+const opciones = tipo === "select"
+    ? [...new Set(
+        campoOpciones.value
+            .split(/\r?\n/)
+            .map(opcion => opcion.trim())
+            .filter(Boolean)
+      )]
+    : [];
+
+const informacion = campoInformacion.value.trim();
+
+if (tipo === "select" && opciones.length === 0) {
+
+    alert("Captura las opciones de la lista desplegable");
+    return;
+
+}
+
+
+
+
+
+const nuevaColumna = {
+
+    id: id,
+    encabezado: encabezado,
+    tipo: tipo,
+    opciones: opciones,
+    informacion: informacion,
+    activo: true
+
+};
+    nuevaBase[tabla].push(nuevaColumna);
+
+    bloquearConfiguracionColumnas(true);
+
+    try {
+
+        const res = await fetch(direccionEnlace, {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                action: "guardarColumnasExtra",
+                columnas: nuevaBase
+
+            })
+
+        });
+
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+
+            throw new Error("Error al guardar");
+
+        }
+
+        columnasExtra = nuevaBase;
+
+        construirEncabezados(
+            tabla,
+            columnasExtra[tabla]
+        );
+        
+        actualizarSelectorColumnas();
+        campoEncabezado.value = "";
+        campoTipo.value = "";
+        campoOpciones.value = "";
+        campoInformacion.value = "";
+
+        campoOpciones.hidden = true;
+
+
+
+        alert("Columna registrada correctamente");
+
+    } catch (e) {
+
+        alert("No se pudo registrar la columna");
+
+    } finally {
+
+        bloquearConfiguracionColumnas(folioCargado);
+
+    }
+
+}
+
+function bloquearConfiguracionColumnas(estado) {
+
+    document.querySelectorAll(".configuracion-columna")
+        .forEach(campo => {
+
+            campo.disabled = estado;
+
+        });
+
+    document.getElementById("cargarFolio").disabled = estado;
+
+}
+
+document.querySelectorAll(".agregar-columna")
+    .forEach(boton => {
+
+        boton.addEventListener("click", function () {
+
+            registrarColumna(this.dataset.tabla);
+
+        });
+
+    });
+
+
+
+
+
+    function construirObservacionExtra(tabla, columna, revision) {
+
+    const referencias = {
+
+        T1: "ObsProgramaAcademicoDPO",
+        T1_1: "ObsProgramaAcademicoDPO",
+        T2: "ObsLOCEdificioDPO_T2",
+        T3: "ObsEdificioDPO_T3",
+        TP: "ObsEdificioDPO_T3",
+        TC: "ObsNombreCotDPO_T3",
+        T4: "ObsProgramaAcademicoDPO_T4",
+        T5: "ObsProgramaAcademico_T5"
+
+    };
+
+    const referencia = document.querySelector(
+        `[name="${referencias[tabla]}"]`
+    );
+
+    const tbody = referencia?.closest("tbody");
+
+    if (!tbody) return;
+
+    const clave = `${tabla}_C${columna.id}`;
+
+    const nombreObs = `ObsExtra_${clave}`;
+    const nombreDuda = `DudaExtra_${clave}`;
+
+    const idFila = `filaObsExtra_${clave}`;
+
+    let fila = document.getElementById(idFila);
+
+    if (!fila) {
+
+        fila = document.createElement("tr");
+
+        fila.id = idFila;
+
+        fila.classList.add("observacion-extra");
+
+        const titulo = document.createElement("td");
+
+        const celdaObs = document.createElement("td");
+
+        const celdaDuda = document.createElement("td");
+
+        const observacion = document.createElement("textarea");
+
+        const duda = document.createElement("textarea");
+
+        observacion.name = nombreObs;
+        observacion.id = nombreObs;
+        observacion.className = "auto-expand input_tabla";
+        observacion.rows = 1;
+        observacion.readOnly = !revision;
+
+        observacion.setAttribute("form", "miFormulario");
+
+        duda.name = nombreDuda;
+        duda.id = nombreDuda;
+        duda.className = "auto-expand input_tabla";
+        duda.rows = 1;
+        duda.readOnly = revision;
+
+        duda.setAttribute("form", "miFormulario");
+
+        celdaObs.appendChild(observacion);
+        celdaDuda.appendChild(duda);
+
+        fila.append(titulo, celdaObs, celdaDuda);
+
+        tbody.appendChild(fila);
+
+        activarAutoExpand(fila);
+
+    }
+
+    fila.cells[0].textContent = columna.encabezado;
+
+    document.getElementById(nombreObs).setAttribute(
+        "aria-label",
+        `Observación de la DPO: ${columna.encabezado}`
+    );
+
+    document.getElementById(nombreDuda).setAttribute(
+        "aria-label",
+        `Duda de la dependencia: ${columna.encabezado}`
+    );
+
+    fila.style.display =
+        columna.activo === false ? "none" : "";
+
+}
+
+function agregarBotonesEncabezadoExtra(th, tabla, columna) {
+
+    const clave = `${tabla}_C${columna.id}`;
+
+    // BOTÓN DE OBSERVACIONES
+
+    const botonObs = document.createElement("button");
+
+    botonObs.type = "button";
+    botonObs.className = "abrir-observaciones";
+
+    botonObs.dataset.observacion = `ObsExtra_${clave}`;
+
+    botonObs.dataset.duda = `DudaExtra_${clave}`;
+
+    botonObs.textContent = "Observaciones";
+
+    th.appendChild(botonObs);
+
+    // BOTÓN DE INFORMACIÓN
+
+    if (columna.informacion) {
+
+        const botonInfo = document.createElement("button");
+
+        botonInfo.type = "button";
+
+        botonInfo.className = "informacion";
+
+        botonInfo.dataset.info = `InfoExtra_${clave}`;
+
+        botonInfo.setAttribute(
+            "aria-label",
+            `Información: ${columna.encabezado}`
+        );
+
+        const imagen = document.createElement("img");
+
+        imagen.src = "Icono de info.png";
+        imagen.title = "Información";
+        imagen.alt = "Información";
+
+        botonInfo.appendChild(imagen);
+
+        const textoInfo = document.createElement("textarea");
+
+        textoInfo.id = `InfoExtra_${clave}`;
+
+        textoInfo.className = "paso info";
+
+        textoInfo.readOnly = true;
+
+        textoInfo.value = columna.informacion;
+
+        th.append(botonInfo, textoInfo);
+
+    }
+
+}
+
+
+
+
+
+
+
+
 
 
 //----------------------------------------cargar Ultimo Guardado
 
 
-document.getElementById("cargarFolio").addEventListener("click", async function () {   
-    mostrarEstadoCarga("Cargando solicitud por folio");
-    const folio = document.getElementById("folioInput").value.trim();
 
-    const dependencia = document.getElementById("dependencia").value.trim();
+
+
+function cargarDatosPorFolio(dependencia,tipoDeEquipamento,folio,data) {   
    
-  const tipoDeEquipamento = document.getElementById("tipoDeSolicitud").value.trim();
-try{
-    const res = await fetch(direccionEnlace, {
-    method: "POST",
-    body: JSON.stringify({
-        action: "cargarUltimaVersion",
-        dependencia:dependencia,
-        tipoDeBien:tipoDeEquipamento
-    })
-});
-
-const json = await res.json();
-
-
-
-if (!res.ok) {
-    throw new Error("Error al consultar la solicitud");
-}
-
-const esNuevo = json.data == null;
-
-const data = esNuevo 
-        ? {
-        __folio: folio,
-        dependencia: dependencia,
-        tipoDeSolicitud: tipoDeEquipamento,
-        numeroEnvio: 0,
-        edicion: null,
-
-        __filas1: 1,
-        __filas1_1: 1,
-        __filas2: 1,
-        __filas3: 1,
-        __filasP: 1,
-        __filasC: 1,
-        __filas4: 1,
-        __filas5: 1
-    }
-    : json.data;
-
-if (esNuevo) {
-    document.getElementById("miFormulario").reset();
-
-    ultimoBorradorGuardado = "";
-    urlCotizacionesActuales = {};
-    nombresCotizacionesActuales = {};
-}
-
-// const data =json.data;
-
-
-
-objetoFDNCargado = JSON.parse(JSON.stringify(data));
 
 
 
 
 
-// alert(data.dependencia + "  su funcion y accion funcionan bien.Hora de la actualizacion:" + data.fechaModificacion +". el Origen es un" + json.origen );
- const form = document.getElementById("miFormulario");
+        // alert(data.dependencia + "  su funcion y accion funcionan bien.Hora de la actualizacion:" + data.fechaModificacion +". el Origen es un" + json.origen );
+        const form = document.getElementById("miFormulario");
 
-  // Limpiar tabla
-  const tbody = document.getElementById("tablaBody");
-  const tbody1 = document.getElementById("tablaBody1_1");
-  const tbody2 = document.getElementById("tablaBody2");
-  const tbody3 = document.getElementById("tablaBody3");
-   const tbodyP = document.getElementById("tablaBodyP");
-  const tbodyC = document.getElementById("tablaCotizaciones");
-  const tbody4 = document.getElementById("tablaBody4");
-  const tbody5 = document.getElementById("tablaBody5");
-/*
-  const tbody6 = document.getElementById("tablaBody6");
-*/
-  tbody.innerHTML = "";
-  tbody1.innerHTML = "";
-  tbody2.innerHTML = "";
-  tbody3.innerHTML = "";
-  tbodyP.innerHTML = "";
-  tbodyC.innerHTML = "";
-  tbody4.innerHTML = "";
-  tbody5.innerHTML = "";
-/*  tbody6.innerHTML = "";
+        // Limpiar tabla
+         const tbody = document.getElementById("tablaBody");
+         const tbody1 = document.getElementById("tablaBody1_1");
+         const tbody2 = document.getElementById("tablaBody2");
+         const tbody3 = document.getElementById("tablaBody3");
+         const tbodyP = document.getElementById("tablaBodyP");
+         const tbodyC = document.getElementById("tablaCotizaciones");
+         const tbody4 = document.getElementById("tablaBody4");
+         const tbody5 = document.getElementById("tablaBody5");
+         /*
+                const tbody6 = document.getElementById("tablaBody6");
+         */
+         tbody.innerHTML = "";
+         tbody1.innerHTML = "";
+         tbody2.innerHTML = "";
+         tbody3.innerHTML = "";
+         tbodyP.innerHTML = "";
+         tbodyC.innerHTML = "";
+         tbody4.innerHTML = "";
+         tbody5.innerHTML = "";
+         /*  tbody6.innerHTML = "";
 
-*/
-// Reconstruir filas
-//  const filas = data.__filas || 10;
-//  for (let i = 1; i <= filas; i++) {
-//    agregarFila();
-//  }
+         */
+         // Reconstruir filas
+           //  const filas = data.__filas || 10;
+            //  for (let i = 1; i <= filas; i++) {
+           //    agregarFila();
+          //  }
   
-      folioActual = folio;
-      edicionActual=data.edicion;
-if(data.numeroEnvio>=0){      
-      numerodeEnvio=data.numeroEnvio;
-}
+           folioActual = folio;
+           edicionActual=data.edicion;
+    if(data.numeroEnvio>=0){      
+             numerodeEnvio=data.numeroEnvio;
+    }
       // Restaurar selects encadenados
-/*setSelectValue("secretaria", data.secretaria);
+    /*setSelectValue("secretaria", data.secretaria);
 
-setTimeout(() => {
-  setSelectValue("direccion", data.direccion);
+    setTimeout(() => {
+    setSelectValue("direccion", data.direccion);
 
-  setTimeout(() => {
+    setTimeout(() => {
     setSelectValue("nivel", data.nivel);
 
     setTimeout(() => {
-*/
+    */
 
-// folioValor.value=data.folio;
-setSelectValue("dependencia", data.dependencia);
-document.getElementById("folioInput").value=folioActual;
+    // folioValor.value=data.folio;
+   setSelectValue("dependencia", data.dependencia);
 
-document.getElementById("Envio").value=numerodeEnvio;
+   setSelectValue("tipoDeSolicitud", data.tipoDeSolicitud);
 
-Object.keys(data).forEach(name => {
+   document.getElementById("folioInput").value=folioActual;
+
+   document.getElementById("Envio").value=numerodeEnvio;
+
+   Object.keys(data).forEach(name => {
                           if (name.includes("__filas")) return;
                           if (name.includes("R")) return; //quitamos los campos de la tabla
                           if(name.includes("secretaria")) return;
@@ -5689,7 +7743,7 @@ Object.keys(data).forEach(name => {
 
       
       // ⬇️ Ahora sí, restaurar la tabla
-      restaurarTabla(data);
+      /*  restaurarTabla(data);
       actualizarOpcionesProgramas();
       actualizarOpcionesEdificio();
       actualizarOpcionesEspacios();
@@ -5699,23 +7753,42 @@ Object.keys(data).forEach(name => {
 
       actualizarSelects(data);
       restaurarClavesTabla2(data);
-      
+      */
+      restaurarTabla(data);
+
+      actualizarOpcionesProgramas();
+      actualizarOpcionesEdificio();
+
+      actualizarOpcionesCotizacion1();
+      actualizarOpcionesCotizacion2();
+
+      actualizarSelects(data);
+
+      restaurarClavesTabla2(data);
+      actualizarOpcionesEspacios(data);
+
+
+
+
+
+
+
 
       document
-    .querySelectorAll(".Tabla4 .unitario")
-    .forEach(precioInput => {
-        precioTotalMasIVA(precioInput);
-    });
+          .querySelectorAll(".Tabla4 .unitario")
+          .forEach(precioInput => {
+                 precioTotalMasIVA(precioInput);
+        });
 
 
 
       document.querySelectorAll(".check-verificacion").forEach(check => {
 
-    if (data.hasOwnProperty(check.name)) {
+      if (data.hasOwnProperty(check.name)) {
         check.checked = (data[check.name] === true)||(data[check.name] === "true");
-    }
+      }
 
-});
+      });
 
 
       document.querySelectorAll("#tablaBody tr").forEach(fila => {
@@ -5724,64 +7797,146 @@ Object.keys(data).forEach(name => {
       document.querySelectorAll("#tablaBody2 tr").forEach(fila => {
                            actualizarObligatoriedadFila(fila);
       });
-      document.querySelectorAll("#tablaBody3 tr").forEach(fila => {
-                           actualizarObligatoriedadFila(fila);
-      });
-      document.querySelectorAll("#tablaBody4 tr").forEach(fila => {
-                           actualizarObligatoriedadFila(fila);
-      });
-      document.querySelectorAll("#tablaBody5 tr").forEach(fila => {
-                           actualizarObligatoriedadFila(fila);
-      });
+                document.querySelectorAll("#tablaBody3 tr").forEach(fila => {
+                                  actualizarObligatoriedadFila(fila);
+                 });
+                document.querySelectorAll("#tablaBody4 tr").forEach(fila => {
+                                       actualizarObligatoriedadFila(fila);
+                });
+                document.querySelectorAll("#tablaBody5 tr").forEach(fila => {
+                                             actualizarObligatoriedadFila(fila);
+                });
 
-      tbody4.addEventListener("change",function (e) {
+                tbody4.addEventListener("change",function (e) {
 
-    if (
-        !e.target.name?.startsWith("precio_T4R") &&
-  //      !e.target.id?.startsWith("ProgramaAcademico_Select_T4R")&&
-        !e.target.name?.startsWith("precio2_T4R")
-    ) return;
+                 if (
+                           !e.target.name?.startsWith("precio_T4R") &&
+                            //      !e.target.id?.startsWith("ProgramaAcademico_Select_T4R")&&
+                           !e.target.name?.startsWith("precio2_T4R")
+                  ) return;
     
 
-    let precioInputF=e.target;
-    precioTotalMasIVA(precioInputF);
+                  let precioInputF=e.target;
+                  precioTotalMasIVA(precioInputF);
 
-});
-     /* document.querySelectorAll(
-    '#tablaBody5 textarea[name^="ProgramaAcademico_T5R"],' +
-    '#tablaBody5 textarea[name^="Espacio_T5R"],'+'#tablaBody5 textarea[name^="nombredelEquipo_T5R"]').forEach(campo=>{
+           });
+           /* document.querySelectorAll(
+           '#tablaBody5 textarea[name^="ProgramaAcademico_T5R"],' +
+           '#tablaBody5 textarea[name^="Espacio_T5R"],'+'#tablaBody5 textarea[name^="nombredelEquipo_T5R"]').forEach(campo=>{
                   const origen = document.getElementById(campo.dataset.relleno);
                   campo.value=origen.value;
-    });
+               });
 
-*/
-      document.querySelectorAll(
-    "#tablaBody5 [data-relleno]").forEach(campo=>{
+           */
+        document.querySelectorAll(
+            "#tablaBody5 [data-relleno]").forEach(campo=>{
                   
                   const origen = document.getElementById(campo.dataset.relleno);
                   if (!origen) return;
                   campo.value=origen.value;
-    });
+            });
       
-/*
-      document.querySelectorAll("#tablaBody6 tr").forEach(fila => {
+                 /*
+                              document.querySelectorAll("#tablaBody6 tr").forEach(fila => {
                            actualizarObligatoriedadFila(fila);
-      });
-*/
-//    }, 0);
-//  }, 0);
-//  }, 0);
-terminarEstadoCarga("Cargando solicitud por folio");
-  alert("📂 Datos cargados correctamente");
-  folioCargado=true;
-} catch (e) {
-    terminarEstadoCarga("Cargando solicitud por folio");
-    alert("⚠️ Error de conexión al cargar los Datos");
-}
+                                   });
+                   */
+                   //    }, 0);
+                  //  }, 0);
+                  //  }, 0);
+                         terminarEstadoCarga("Cargando solicitud por folio");
+                         alert("📂 Datos cargados correctamente");
+                         folioCargado=true;
+    }
 
 
 
-    });
+
+
+
+
+
+
+document.getElementById("cargarFolio").addEventListener("click", async function () {   
+    mostrarEstadoCarga("Cargando solicitud por folio");
+    document.getElementById("agregarColumnaT1").disabled = true;
+    document.getElementById("EncabezadoT1").disabled = true;
+    document.getElementById("tipoDeCampoT1").disabled = true;
+
+
+    const folio = document.getElementById("folioInput").value.trim();
+
+    const dependencia = document.getElementById("dependencia").value.trim();
+   
+  const tipoDeEquipamento = document.getElementById("tipoDeSolicitud").value.trim();
+  try{
+         const res = await fetch(direccionEnlace, {
+                     method: "POST",
+                     body: JSON.stringify({
+                                          action: "cargarUltimaVersion",
+                                          dependencia:dependencia,
+                                          tipoDeBien:tipoDeEquipamento,
+                                          folio:folio
+                      })
+               });
+           const json = await res.json();
+
+
+
+       if (!res.ok) {
+              throw new Error("Error al consultar la solicitud");
+       }      
+
+       const esNuevo = json.data == null;
+
+       const data = esNuevo 
+              ? {
+               __folio: folio,
+               dependencia: dependencia,
+               tipoDeSolicitud: tipoDeEquipamento,
+               numeroEnvio: 0,
+               edicion: null,
+
+               __filas1: 1,
+               __filas1_1: 1,
+               __filas2: 1,
+               __filas3: 1,
+               __filasP: 1,
+               __filasC: 1,
+               __filas4: 1,
+               __filas5: 1
+       }: json.data;
+
+          columnasExtra = json.columnas ?? { T1: [] };
+
+          if (esNuevo) {
+                document.getElementById("miFormulario").reset();
+
+                     ultimoBorradorGuardado = "";
+                      urlCotizacionesActuales = {};
+                     nombresCotizacionesActuales = {};
+          }
+
+        // const data =json.data;
+
+
+
+         objetoFDNCargado = JSON.parse(JSON.stringify(data));
+ 
+
+         cargarDatosPorFolio(dependencia,tipoDeEquipamento,folio,data);
+
+
+
+
+
+
+        } catch (e) {
+                          terminarEstadoCarga("Cargando solicitud por folio");
+                          alert("⚠️ Error de conexión al cargar los Datos");
+            }
+
+});
 
 
 
@@ -5875,10 +8030,8 @@ data.__filas5 =
 
 
   data.numeroEnvio=numerodeEnvio; 
-
-
-
-  //  data.__folio = folioActual;
+  data.edicion = edicionActual;
+  data.__folio = folioActual;
   data.__envioDependencia = false;
 document.querySelectorAll(".check-verificacion").forEach(check => {
 
@@ -6133,7 +8286,7 @@ function setSelectValue(selectId, value) {
 
 function restaurarTabla(data) {
  
- 
+  construirTodosLosEncabezados(); 
 
  
 
@@ -6173,6 +8326,11 @@ function restaurarTabla(data) {
   /*
   tbody6.innerHTML = "";
   */
+
+
+
+ // construirEncabezados("T1",columnasExtra?.T1 ?? []);
+
   for (let i = 1; i <= filas1; i++) {
     agregarFila();
   }
@@ -6199,12 +8357,15 @@ function restaurarTabla(data) {
   for (let i = 1; i <= filas5; i++) {
     agregarFila5();
   }
-  /*
-  for (let i = 1; i <= filas6; i++) {
-    agregarFila6();
-  }
-*/
-
+  ocultarColumnasOriginales("T1", columnasExtra);
+  ocultarColumnasOriginales("T1_1", columnasExtra);
+  ocultarColumnasOriginales("T2", columnasExtra);
+  ocultarColumnasOriginales("T3", columnasExtra);
+  ocultarColumnasOriginales("TP", columnasExtra);
+  ocultarColumnasOriginales("TC", columnasExtra);
+  ocultarColumnasOriginales("T4", columnasExtra);
+  ocultarColumnasOriginales("T5", columnasExtra);
+  
   Object.keys(data).forEach(name => {
     if (name.includes("__filas")) return;
      if (!name.includes("R")) return; // solo campos de la tabla
@@ -6337,7 +8498,7 @@ actualizarTotalesTabla4();
 
 restaurarClavesTabla2(data);
 actualizarOpcionesEspacios(data);
-
+restaurarColoresRevision(data)
 }
 
 
@@ -6967,70 +9128,112 @@ const res = await fetch(direccionEnlace, {
 
  window.onload = async function () {
 
-const res = await fetch(direccionEnlace,{
-    method:"POST",
-    body: JSON.stringify({
-        action:"ObtenerConfiguracion"
-    })
-});
+      const res = await fetch(direccionEnlace,{
+             method:"POST",
+             body: JSON.stringify({
+              action:"ObtenerConfiguracion"
+             })
+       });
 
 
-const config = await res.json();
-let encabezados=config.encabezados;
-    document.getElementById("UsuariosHAnio1").textContent = encabezados.encabezado1;
-    document.getElementById("UsuariosMAnio1").textContent = encabezados.encabezado2;
-    document.getElementById("UsuariosHAnio2").textContent = encabezados.encabezado3;
-    document.getElementById("UsuariosMAnio2").textContent = encabezados.encabezado4;
-    document.getElementById("UsuariosHAnio3").textContent = encabezados.encabezado5;
-    document.getElementById("UsuariosMAnio3").textContent = encabezados.encabezado6;
-    document.getElementById("UsuariosHAnio1Obs").textContent = encabezados.encabezado1;
-    document.getElementById("UsuariosMAnio1Obs").textContent = encabezados.encabezado2;
-    document.getElementById("UsuariosHAnio2Obs").textContent = encabezados.encabezado3;
-    document.getElementById("UsuariosMAnio2Obs").textContent = encabezados.encabezado4;
-    document.getElementById("UsuariosHAnio3Obs").textContent = encabezados.encabezado5;
-    document.getElementById("UsuariosMAnio3Obs").textContent = encabezados.encabezado6;
+      const config = await res.json();
+      columnasExtra = config.columnas ?? {};
+      let encabezados=config.encabezados;
+
+
+      const foliosNuevos = new Map(
+                              JSON.parse(config.foliosNuevos || "[]")
+                           );
+
+                   for (const objeto of foliosNuevos.values()) {
+
+                                          mapaFolios.set(objeto.folio, {
+                                                           dependencia: objeto.dependencia,
+                                                           tipoDeBien: objeto.tipoDeBien
+                                          });
+
+                   }
+
+      /*      
+      let foliosNuevos=new Map(JSON.parse(config.foliosNuevos));
+      mapaFoliosSO=new Map([...mapaFoliosSO, ...foliosNuevos]);
+      const mapaFolios = new Map(
+          [...mapaFoliosSO].sort(([, a], [, b]) =>
+                     a.dependencia.localeCompare(b.dependencia, "es", {
+                      sensitivity: "base",
+                      numeric: true
+             })
+            )
+        );
+*/
+      const opciones= [
+                       ...new Set(
+                         [...mapaFolios.values()]
+                                     .map(obj => obj.dependencia)
+                        )
+                        ] ;
+
+
+            opciones.forEach(value => {
+            const option = document.createElement("option");
+             option.value = value;
+             option.textContent = value;
+             dependenciaInput.appendChild(option);
+              });
+      document.getElementById("UsuariosHAnio1").textContent = encabezados.encabezado1;
+      document.getElementById("UsuariosMAnio1").textContent = encabezados.encabezado2;
+      document.getElementById("UsuariosHAnio2").textContent = encabezados.encabezado3;
+      document.getElementById("UsuariosMAnio2").textContent = encabezados.encabezado4;
+      document.getElementById("UsuariosHAnio3").textContent = encabezados.encabezado5;
+      document.getElementById("UsuariosMAnio3").textContent = encabezados.encabezado6;
+      document.getElementById("UsuariosHAnio1Obs").textContent = encabezados.encabezado1;
+      document.getElementById("UsuariosMAnio1Obs").textContent = encabezados.encabezado2;
+      document.getElementById("UsuariosHAnio2Obs").textContent = encabezados.encabezado3;
+      document.getElementById("UsuariosMAnio2Obs").textContent = encabezados.encabezado4;
+      document.getElementById("UsuariosHAnio3Obs").textContent = encabezados.encabezado5;
+      document.getElementById("UsuariosMAnio3Obs").textContent = encabezados.encabezado6;
     
 
 
-    document.getElementById("UsuariosHAnio4").textContent = encabezados.encabezado13;
-    document.getElementById("UsuariosMAnio4").textContent = encabezados.encabezado14;
-    document.getElementById("UsuariosHAnio5").textContent = encabezados.encabezado15;
-    document.getElementById("UsuariosMAnio5").textContent = encabezados.encabezado16;
+      document.getElementById("UsuariosHAnio4").textContent = encabezados.encabezado13;
+      document.getElementById("UsuariosMAnio4").textContent = encabezados.encabezado14;
+      document.getElementById("UsuariosHAnio5").textContent = encabezados.encabezado15;
+      document.getElementById("UsuariosMAnio5").textContent = encabezados.encabezado16;
     
-    document.getElementById("UsuariosHAnio4Obs").textContent = encabezados.encabezado13;
-    document.getElementById("UsuariosMAnio4Obs").textContent = encabezados.encabezado14;
-    document.getElementById("UsuariosHAnio5Obs").textContent = encabezados.encabezado15;
-    document.getElementById("UsuariosMAnio5Obs").textContent = encabezados.encabezado16;
+      document.getElementById("UsuariosHAnio4Obs").textContent = encabezados.encabezado13;
+      document.getElementById("UsuariosMAnio4Obs").textContent = encabezados.encabezado14;
+      document.getElementById("UsuariosHAnio5Obs").textContent = encabezados.encabezado15;
+      document.getElementById("UsuariosMAnio5Obs").textContent = encabezados.encabezado16;
     
 
-    document.getElementById("UsuariosAHAnio1").textContent = encabezados.encabezado7;
-    document.getElementById("UsuariosAMAnio1").textContent = encabezados.encabezado8;
-    document.getElementById("UsuariosAHAnio2").textContent = encabezados.encabezado9;
-    document.getElementById("UsuariosAMAnio2").textContent = encabezados.encabezado10;
-    document.getElementById("UsuariosAHAnio3").textContent = encabezados.encabezado11;
-    document.getElementById("UsuariosAMAnio3").textContent = encabezados.encabezado12,
+       
+      document.getElementById("UsuariosAHAnio1").textContent = encabezados.encabezado7;
+      document.getElementById("UsuariosAMAnio1").textContent = encabezados.encabezado8;
+      document.getElementById("UsuariosAHAnio2").textContent = encabezados.encabezado9;
+      document.getElementById("UsuariosAMAnio2").textContent = encabezados.encabezado10;
+      document.getElementById("UsuariosAHAnio3").textContent = encabezados.encabezado11;
+      document.getElementById("UsuariosAMAnio3").textContent = encabezados.encabezado12,
     
-    document.getElementById("UsuariosAHAnio1Obs").textContent = encabezados.encabezado7;
-    document.getElementById("UsuariosAMAnio1Obs").textContent = encabezados.encabezado8;
-    document.getElementById("UsuariosAHAnio2Obs").textContent = encabezados.encabezado9;
-    document.getElementById("UsuariosAMAnio2Obs").textContent = encabezados.encabezado10;
-    document.getElementById("UsuariosAHAnio3Obs").textContent = encabezados.encabezado11;
-    document.getElementById("UsuariosAMAnio3Obs").textContent = encabezados.encabezado12;
+      document.getElementById("UsuariosAHAnio1Obs").textContent = encabezados.encabezado7;
+      document.getElementById("UsuariosAMAnio1Obs").textContent = encabezados.encabezado8;
+      document.getElementById("UsuariosAHAnio2Obs").textContent = encabezados.encabezado9;
+      document.getElementById("UsuariosAMAnio2Obs").textContent = encabezados.encabezado10;
+      document.getElementById("UsuariosAHAnio3Obs").textContent = encabezados.encabezado11;
+      document.getElementById("UsuariosAMAnio3Obs").textContent = encabezados.encabezado12;
 
 
-    document.getElementById("UsuariosAHAnio4").textContent = encabezados.encabezado17;
-    document.getElementById("UsuariosAMAnio4").textContent = encabezados.encabezado18;
-    document.getElementById("UsuariosAHAnio5").textContent = encabezados.encabezado19;
-    document.getElementById("UsuariosAMAnio5").textContent = encabezados.encabezado20;
+      document.getElementById("UsuariosAHAnio4").textContent = encabezados.encabezado17;
+      document.getElementById("UsuariosAMAnio4").textContent = encabezados.encabezado18;
+      document.getElementById("UsuariosAHAnio5").textContent = encabezados.encabezado19;
+      document.getElementById("UsuariosAMAnio5").textContent = encabezados.encabezado20;
     
-    document.getElementById("UsuariosAHAnio4Obs").textContent = encabezados.encabezado17;
-    document.getElementById("UsuariosAMAnio4Obs").textContent = encabezados.encabezado18;
-    document.getElementById("UsuariosAHAnio5Obs").textContent = encabezados.encabezado19;
-    document.getElementById("UsuariosAMAnio5Obs").textContent = encabezados.encabezado20;
-
+      document.getElementById("UsuariosAHAnio4Obs").textContent = encabezados.encabezado17;
+      document.getElementById("UsuariosAMAnio4Obs").textContent = encabezados.encabezado18;
+      document.getElementById("UsuariosAHAnio5Obs").textContent = encabezados.encabezado19;
+      document.getElementById("UsuariosAMAnio5Obs").textContent = encabezados.encabezado20;
+      await obtenerColumnasExtra();
     
 };
-
 
 
 const formulario = document.getElementById("miFormulario");
@@ -7256,6 +9459,172 @@ document.getElementById("convertirSolicitudes").addEventListener("click", async 
 });
 
 
+let fdnImportado = null;
+
+
+
+
+
+
+
+
+
+
+
+document.getElementById("cargarFDN").addEventListener("click", async function () {
+              let tipoDeSolicitud= document.getElementById("tipoDeSolicitud").value.trim();
+              let dependencia=document.getElementById("dependencia").value.trim();
+              let dependenciaF=siglasDependencias.get(dependencia); 
+              const direccionFDN = document
+            .getElementById("direccionFDN")
+            .value.trim();
+        const folioFDN = document
+            .getElementById("folioFDN")
+            .value.trim();
+        if (!folioFDN && (!dependencia || !dependenciaF || !tipoDeSolicitud)) {
+
+                      alert("Selecciona la dependencia y el tipo de solicitud");
+               return;
+
+         }
+
+         if (!direccionFDN && folioFDN) {
+
+                     alert("Ingresa la dirección del FDN en Drive");
+                     return;
+
+         }
+
+        const mensaje = direccionFDN
+                          ? folioFDN
+                          ? "¿Deseas importar el FDN y reemplazar el borrador si existe?"
+                           : "¿Deseas importar el FDN con un folio nuevo?"
+                          : "¿Deseas generar un folio nuevo?";
+
+       if (!confirm(mensaje)) return;
+
+        const resultado = document
+            .getElementById("resultadoFDN");
+
+        fdnImportado = null;
+        resultado.textContent = "";
+
+        this.disabled = true;
+
+        mostrarEstadoCarga("Cargando FDN desde Drive");
+         
+        try {
+
+            const res = await fetch(direccionEnlace, {
+
+                method: "POST",
+
+                body: JSON.stringify({
+
+                    action: "cargarFDN",
+                    direccionFDN: direccionFDN,
+                    folioFDN:folioFDN,
+                    dependencia:dependencia,
+                    dependenciaF:dependenciaF,
+                    tipoDeSolicitudF:tipoDeSolicitud
+
+                })
+
+            });
+
+            const json = await res.json();
+
+            if (!res.ok || !json.success) {
+
+                throw new Error(
+                    json.message || "No se pudo cargar el FDN"
+                );
+
+            }
+
+
+
+            const data = json.data;
+
+if (!data || !data.__folio) {
+    throw new Error("No se recibieron correctamente los datos del FDN");
+}
+
+fdnImportado = data;
+
+// Incorporar el folio al mapa del frontend
+
+mapaFolios.set(data.__folio, {
+    dependencia: data.dependencia,
+    tipoDeBien: data.tipoDeSolicitud
+});
+
+// Mostrar el resultado
+
+resultado.textContent =
+    json.message + " | Folio: " + data.__folio;
+
+// Si solamente generamos un folio, no reconstruimos las tablas
+cargarFoliosPorDependencia(data.dependencia);
+document.getElementById("folioSeleccionado").value =data.__folio;
+if (!direccionFDN) {
+    alert(json.message);
+    return;
+}
+
+// Actualizar el objeto utilizado para exportar el FDN
+
+objetoFDNCargado = JSON.parse(JSON.stringify(data));
+
+// Reconstruir el formulario
+
+cargarDatosPorFolio(
+    data.dependencia,
+    data.tipoDeSolicitud,
+    data.__folio,
+    data
+);
+
+// Seleccionar el folio correspondiente
+
+document.getElementById("folioSeleccionado").value = data.__folio;
+       
+
+
+
+
+/*
+            fdnImportado = json.data;
+
+            resultado.textContent =
+                "FDN cargado: " + fdnImportado.nombre +
+                " | Pestañas encontradas: " +
+                fdnImportado.pestanas
+                    .map(pestana => pestana.nombre)
+                    .join(", ");
+*/
+            alert("✅ FDN cargado correctamente");
+
+        } catch (error) {
+
+            alert("Error: " + error.message);
+
+        } finally {
+
+            terminarEstadoCarga();
+
+            this.disabled = false;
+
+        }
+
+    });
+
+
+
+
+
+
+
 
 
 const filtrosActivos = new WeakMap();
@@ -7268,7 +9637,18 @@ function activarFiltrosExcel(tabla) {
 
     const encabezados = tabla.querySelectorAll("thead th");
 
-    encabezados.forEach((th, indiceColumna) => {
+//    encabezados.forEach((th, indiceColumna) => {
+
+        encabezados.forEach(th => {
+
+    
+    const identificadorColumna = th.dataset.columna;
+
+    if (!identificadorColumna) return;
+
+    if (th.style.display === "none") return;
+
+
 
         if (th.querySelector(".boton-filtro")) return;
 
@@ -7327,7 +9707,7 @@ function activarFiltrosExcel(tabla) {
 
             cargarValoresFiltro(
                 tabla,
-                indiceColumna,
+                identificadorColumna,
                 menu
             );
 
@@ -7380,7 +9760,7 @@ function activarFiltrosExcel(tabla) {
 
                 guardarFiltroColumna(
                     tabla,
-                    indiceColumna,
+                    identificadorColumna,
                     menu
                 );
 
@@ -7395,7 +9775,7 @@ function activarFiltrosExcel(tabla) {
                 const filtros =
                     filtrosActivos.get(tabla);
 
-                delete filtros[indiceColumna];
+                delete filtros[identificadorColumna];
 
                 boton.classList.remove("filtro-activo");
 
@@ -7409,7 +9789,7 @@ function activarFiltrosExcel(tabla) {
 
 function cargarValoresFiltro(
     tabla,
-    indiceColumna,
+    identificadorColumna,
     menu
 ) {
 
@@ -7421,7 +9801,7 @@ function cargarValoresFiltro(
             const valor =
                 obtenerValorCelda(
                     fila,
-                    indiceColumna
+                    identificadorColumna
                 );
 
             if (valor !== "") {
@@ -7440,7 +9820,7 @@ function cargarValoresFiltro(
         filtrosActivos.get(tabla);
 
     const filtroActual =
-        filtros[indiceColumna];
+        filtros[identificadorColumna];
 
     [...valores]
         .sort((a, b) =>
@@ -7493,7 +9873,7 @@ function cargarValoresFiltro(
 
 function guardarFiltroColumna(
     tabla,
-    indiceColumna,
+    identificadorColumna,
     menu
 ) {
 
@@ -7520,7 +9900,7 @@ function guardarFiltroColumna(
         seleccionados.size === total
     ) {
 
-        delete filtros[indiceColumna];
+        delete filtros[identificadorColumna];
 
         boton.classList.remove(
             "filtro-activo"
@@ -7528,7 +9908,7 @@ function guardarFiltroColumna(
 
     } else {
 
-        filtros[indiceColumna] =
+        filtros[identificadorColumna] =
             seleccionados;
 
         boton.classList.add(
@@ -7552,12 +9932,18 @@ function aplicarTodosLosFiltros(tabla) {
                 const [indice, valores]
                 of Object.entries(filtros)
             ) {
-
+/*
                 const valor =
                     obtenerValorCelda(
                         fila,
                         Number(indice)
                     );
+*/
+
+            const valor = obtenerValorCelda(
+                                  fila,
+                                  indice
+                           );
 
                 if (!valores.has(valor)) {
 
@@ -7578,7 +9964,7 @@ function aplicarTodosLosFiltros(tabla) {
 }
 
 
-function obtenerValorCelda(
+/* function obtenerValorCelda(
     fila,
     indiceColumna
 ) {
@@ -7587,6 +9973,18 @@ function obtenerValorCelda(
         fila.children[indiceColumna];
 
     if (!celda) return "";
+
+*/
+function obtenerValorCelda(fila, identificadorColumna) {
+
+    const celda = Array.from(fila.cells).find(
+        td => td.dataset.columna === identificadorColumna
+    );
+
+    if (!celda) return "";
+
+
+
 
     const campo =
         celda.querySelector(
@@ -7952,6 +10350,7 @@ document
         }
 
     });
+
 
 
 
