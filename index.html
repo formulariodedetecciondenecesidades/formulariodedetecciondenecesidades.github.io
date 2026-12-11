@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Correccion de solicitudes de Proyectos de Inversion CGPII IPN</title>
-      <link rel="stylesheet" href="styles.css"> 
+    <title>Registro de Proyectos de Inversion CGPII IPN</title>
+    
+
+      <link rel="stylesheet" href="stylesAcceso.css"> 
 
 </head>
 <body>
     <div class="imagenes">
-                     <img src="Izquierda.png" class ="izquierda"  alt="IPN" title="SECRETARIA DE EDUCACIÓN PÚBLICA">
-                       
+ <!--                    <img src="Izquierda.png" class ="izquierda"  alt="IPN" title="SECRETARIA DE EDUCACIÓN PÚBLICA">
+    -->                      
                        
                         
                         
+                     
                        <img src="Centro.png" class ="centro" alt="IPN" title="INSTITUTO POLITECNICO NACIONAL">
                        
                        <div class="LEMA"><h2>Instituto Politécnico Nacional </h2>
@@ -24,12 +27,40 @@
                      
 
   </div>
-<form id="miFormulario">
+<div id="acceso" class=" acceso ">
+          
+      <div class="bloque-botones filtroInicial">
+             <fieldset title="Info titu">
+                       <legend>Inicio de sesion </legend>
+                        
+                        
+                        <div class="form_input TIT">
+                          <label for="usuario" class="paso">Usuario</label>
+                          <input id="usuario" class="paso" name="usuario" placeholder="Escriba su usuario" required>
+                          
+                          <label for="password">contraseña</label>
+                          <input type="password" id="password"  placeholder="Escriba la contraseña" >
+                        </div>
+                           <button type="button" id="iniciarSesion">
+                                                    Inicio de Sesion
+                            </button>
+                        
+                                            
+                    </fieldset> 
+     </div>
+</div>
+
+<div id="contenedorForm" class="principal paso">   
+
+<form id="indice" >
     
-   <h1>FORMATO DE DETECCIÓN DE NECESIDADES DE EQUIPAMIENTO VERSION WEBAPP (PIDN) 2026</h1>
+   <h1>FORMATO DE DETECCIÓN DE NECESIDADES </h1>
   <div class="bloque-info">
-<a href="RegistrodeEquipamientoVC.html"class="A5000"><img src="Dependencias.png" class ="A5000" alt="FDN Dependencias" title="Abrir Formulario Adquisición">
+       <fieldset class="capitulos">
+                  <legend>Formato para la Dependencias</legend>
+         <a href="RegistrodeEquipamientoVC.html"class="A5000"><img src="Dependencias.png" class ="A5000" alt="FDN Dependencias" title="Abrir Formulario Adquisición">
         </a>
+      </fieldset>
  </div>
  <div class="bloque-6000">    
       <!-- <fieldset class="capitulos">
@@ -37,12 +68,20 @@
                   <p class="Just C5000">El Capítulo 6000 del Clasificador Único de Contrataciones Públicas (CUCoP), se refiere a la inversión en infraestructura pública (obra pública), en inmuebles de uso público. Esto incluye la construcción de edificios, obras de ingeniería civil y proyectos que fortalecen y aumentan el patrimonio institucional, contribuyendo al desarrollo y mejora de los servicios que se brindan a la comunidad.</p>
        </fieldset>
      -->    
+       <fieldset class="capitulos">
+                  <legend>Formato de Revision (Interno-Equipo de Carteras de Inversion)</legend>
        <a href="RevisionSEVC.html" class="A5000"><img src="Control.png" class ="A5000" alt="FDN Control DPO" title="Abrir Formulario de Revision">
        </a>
- </div>     
+      </fieldset>
+ </div>  
+</form>
+</div>
+     
+<div id="estadoCarga" class="toast-carga"></div>
+<div id="estadoGuardado" class="toast-guardado"></div>
+     <script src="iniciodeSesion.js"></script>
+     
 </html>
-
-
 
 
 
