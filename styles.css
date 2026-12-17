@@ -1205,7 +1205,6 @@ th {
 
 
 
-
 .campo-ampliado.ejemplo {
     background-color:#ffde21;
 }
@@ -2520,6 +2519,8 @@ td[data-color-revision] .tabla_select {
     background-color: #611232;
     color:#ccc;    
 }
-
+.correos{
+    margin:10px;
+}
 
 
