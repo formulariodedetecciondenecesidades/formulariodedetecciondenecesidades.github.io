@@ -12,6 +12,9 @@ let columnasExtra = {
 
 
 
+let correosExtra =[];
+
+
 
 
 let configuracionLista = false;
@@ -76,7 +79,11 @@ function prepararConfiguracionColumnasExtra() {
 
 }
 
+
 prepararConfiguracionColumnasExtra();
+
+
+
 
 
 
@@ -7055,6 +7062,39 @@ function actualizarSelectorColumnas() {
 document.getElementById("tablaGestionColumnas")
     .addEventListener("change", actualizarSelectorColumnas);
 
+//------------------------------------------editar para el selector de correo--------------------------------
+
+function actualizarSelectorCorreos() {
+
+    
+    const selector = document
+        .getElementById("correosGestion");
+
+    selector.innerHTML = "";
+
+    selector.add(new Option(
+        "-- Selecciona un correo --", ""
+    ));
+
+    (correosExtra ?? []).forEach(correo => {
+
+        const estado = correo.activo !== false
+            ? "Activa"
+            : "Inactiva";
+
+        selector.add(new Option(
+            `${correo.correo} (${estado})`,
+            correo.id
+        ));
+
+    });
+
+}
+
+
+actualizarSelectorCorreos();
+
+
 
 
 
@@ -7233,105 +7273,6 @@ document.getElementById("recuperarColumna")
 
 
 
-/*
-
-document.getElementById("agregarColumnaT1")
-    .addEventListener("click", async function () {
-
-        if (folioCargado) return;
-
-        const encabezado = document
-            .getElementById("EncabezadoT1")
-            .value.trim();
-
-        const tipo = document
-            .getElementById("tipoDeCampoT1")
-            .value;
-
-        if (!encabezado || !tipo) {
-
-            alert("Completa los campos de la nueva columna");
-
-            return;
-
-        }
-
-        const nuevaBase = JSON.parse(
-            JSON.stringify(columnasExtra)
-        );
-
-        nuevaBase.T1 ??= [];
-
-        const id = Math.max(
-            0,
-            ...nuevaBase.T1.map(columna => columna.id)
-        ) + 1;
-
-        const nuevaColumna = {
-
-            id: id,
-            encabezado: encabezado,
-            tipo: tipo,
-            opciones: []
-
-        };
-
-        nuevaBase.T1.push(nuevaColumna);
-
-        this.disabled = true;
-
-        const botonCargar = document.getElementById("cargarFolio");
-        botonCargar.disabled = true;
-
-        try {
-
-            const res = await fetch(direccionEnlace, {
-
-                method: "POST",
-
-                body: JSON.stringify({
-
-                    action: "guardarColumnasExtra",
-
-                    columnas: nuevaBase
-
-                })
-
-            });
-
-            const json = await res.json();
-
-            if (!res.ok || !json.success) {
-
-                throw new Error("Error al guardar");
-
-            }
-
-            columnasExtra = nuevaBase;
-
-            construirEncabezados("T1",columnasExtra.T1);
-
-            document.getElementById("EncabezadoT1").value = "";
-
-            document.getElementById("tipoDeCampoT1").value = "";
-
-            alert("Columna registrada correctamente");
-
-        } catch (e) {
-
-            alert("No se pudo registrar la columna");
-
-        } finally {
-
-            this.disabled = folioCargado;
-            botonCargar.disabled = false;
-
-        }
-
-    });
-
-
-*/
 async function registrarColumna(tabla) {
 
     if (folioCargado) return;
@@ -7643,6 +7584,215 @@ function agregarBotonesEncabezadoExtra(th, tabla, columna) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function registrarCorreo() {
+
+    if (folioCargado) return;
+
+    const campoCorreo =
+        document.getElementById(`inputCorreo`);
+
+
+    const correo = campoCorreo.value.trim();
+    
+    if (!correo || !campoCorreo.checkValidity()) {
+
+        alert("Captura un correo válido");
+        return;
+
+    }
+    const nuevaBaseCorreo = structuredClone(correosExtra);
+    
+    const existente = nuevaBaseCorreo.find(objeto =>
+
+        objeto.correo.toLowerCase() === correo.toLowerCase()
+
+    );
+    
+if (existente) {
+
+        if (existente.activo !== false) {
+
+            alert("El correo ya está registrado");
+            return;
+
+        }
+
+        existente.activo = true;
+
+    } else {
+
+        const id = Math.max(
+
+            0,
+
+            ...nuevaBaseCorreo.map(objeto => Number(objeto.id))
+
+        ) + 1;
+
+        nuevaBaseCorreo.push({
+
+            id: id,
+            correo: correo,
+            activo: true
+
+        });
+
+    }
+ try {
+
+        await guardarConfiguracionCorreos(nuevaBaseCorreo);
+
+        campoCorreo.value = "";
+
+        alert("Correo registrado correctamente");
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+
+
+async function eliminarCorreo() {
+
+    if (folioCargado) return;
+
+    const id = document.getElementById("correosGestion").value;
+
+    if (!id) {
+
+        alert("Selecciona un correo");
+        return;
+
+    }
+
+    const nuevaBaseCorreo = structuredClone(correosExtra);
+
+    const correo = nuevaBaseCorreo.find(objeto =>
+
+        String(objeto.id) === id
+
+    );
+
+    if (!correo) return;
+
+    if (!confirm(`¿Deseas desactivar ${correo.correo}?`)) return;
+
+    correo.activo = false;
+
+    try {
+
+        await guardarConfiguracionCorreos(nuevaBaseCorreo);
+
+        alert("Correo desactivado correctamente");
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+
+    
+
+async function cargarCorreosExtra() {
+
+    try {
+
+        const res = await fetch(direccionEnlace, {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                action: "obtenerCorreosExtra"
+
+            })
+
+        });
+
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+            throw new Error(json.message || "Error al recuperar correos");
+        }
+
+        correosExtra = json.correos ?? [];
+
+        actualizarSelectorCorreos();
+
+    } catch (error) {
+
+        
+
+        alert("No se pudo recuperar la lista de correos");
+
+    }
+
+}
+
+
+
+async function guardarConfiguracionCorreos(nuevaBaseCorreo) {
+
+    const res = await fetch(direccionEnlace, {
+
+        method: "POST",
+
+        body: JSON.stringify({
+
+            action: "guardarCorreoExtra",
+
+            correos: nuevaBaseCorreo
+
+        })
+
+    });
+
+    const json = await res.json();
+
+    if (!res.ok || !json.success) {
+
+        throw new Error(json.message || "Error al guardar");
+
+    }
+
+    correosExtra = nuevaBaseCorreo;
+
+    actualizarSelectorCorreos();
+
+}
+
+
+
+
+
+document.getElementById("agregarCorreo")
+    .addEventListener("click", registrarCorreo);
+
+document.getElementById("eliminarCorreo")
+    .addEventListener("click", eliminarCorreo);
 
 
 
@@ -9232,7 +9382,7 @@ const res = await fetch(direccionEnlace, {
       document.getElementById("UsuariosAHAnio5Obs").textContent = encabezados.encabezado19;
       document.getElementById("UsuariosAMAnio5Obs").textContent = encabezados.encabezado20;
       await obtenerColumnasExtra();
-    
+      await cargarCorreosExtra();
 };
 
 
@@ -10350,6 +10500,8 @@ document
         }
 
     });
+
+
 
 
 
